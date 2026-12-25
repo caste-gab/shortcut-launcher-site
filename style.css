@@ -132,6 +132,14 @@ kbd {
 .get:hover .dot { transform: translateY(3px); }
 .get:active { transform: translateY(3px); box-shadow: 0 4px 10px -2px rgb(0 0 0 / 0.4); }
 
+.source {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px 0 20px;
+  border-radius: 99px; border: 1.5px solid rgb(0 0 0 / 0.55); font-weight: 600; text-decoration: none;
+  transition: background-color 0.18s, color 0.18s;
+}
+.source svg { font-size: 26px; }
+.source:hover { background: var(--glass); color: #fff; }
+
 /* Menu bar */
 
 .menubar {
@@ -156,7 +164,7 @@ main > .hero {
 }
 .hero > * { width: 100%; }
 .hero .lead { margin-top: clamp(18px, 3svh, 30px); max-width: 44ch; font-size: clamp(1.125rem, 1.4vw, 1.3125rem); }
-.hero .get { margin-top: clamp(18px, 3svh, 30px); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(18px, 3svh, 30px); }
 .hero .small { margin-top: 14px; }
 .stage { position: relative; }
 
