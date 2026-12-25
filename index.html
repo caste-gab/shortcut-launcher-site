@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortcut Launcher: open anything on your Mac with a hotkey</title>
+<meta name="description" content="A native Mac app that opens apps, websites, files, and small tools with a key combination. No account, no analytics.">
+<meta name="theme-color" content="#7cc8f8">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6.2A2.8 2.8 0 1 0 6.2 9H9Zm0 0v6m0-6h6m-6 6H6.200A2.8 2.8 0 1 0 9 17.800V15Zm0 0h6m0-6V6.200A2.8 2.8 0 1 1 17.800 9H15Zm0 0v6m0 0h2.800A2.8 2.8 0 1 1 15 17.800V15Z"/></symbol>
+    <symbol id="i-shift" viewBox="0 0 24 24"><path d="M12 4 4.500 12H8.500v7h7v-7h4L12 4Z"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="M3.500 9.500h17"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1.200-1.200"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.500 17V7a2 2 0 0 1 2-2h3.700a2 2 0 0 1 1.500.7L12 7.200h6.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-convert" viewBox="0 0 24 24"><path d="M5 11a7.200 7.200 0 0 1 13-3.200M19 13a7.200 7.200 0 0 1-13 3.200M18.600 4v4h-4M5.400 20v-4h4"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="m7.500 9.500 2.500 2.500-2.500 2.500M12.500 14.500H16"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#actions" data-t="skip">Skip to the content</a>
+
+<header class="menubar">
+  <a class="brand" href="#top"><img src="icon.svg" width="26" height="26" alt="">Shortcut Launcher</a>
+  <nav aria-label="Sections" data-label="nav">
+    <a href="#actions" data-t="navActions">Actions</a>
+    <a href="#convert" data-t="navConvert">Convert</a>
+    <a href="#terminal" data-t="navTerminal">Terminal</a>
+    <a href="#search" data-t="navSearch">Search</a>
+    <a href="#privacy" data-t="navPrivacy">Privacy</a>
+    <a href="#download" data-t="navDownload">Download</a>
+  </nav>
+  <div class="languages" role="group" aria-label="Language" data-label="language">
+    <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    <button type="button" data-lang="it" lang="it" aria-label="Italiano">IT</button>
+    <button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero sky">
+  <div class="hero-copy">
+    <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
+    <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
+    <a class="get" href="downloads/Shortcut-Launcher-0.1.1.zip" download>
+      <span data-t="get">Download for Mac</span>
+      <span class="dot"><svg><use href="#i-down"/></svg></span>
+    </a>
+    <p class="small" data-t="needs">macOS 14 or later, Mac with Apple silicon</p>
+  </div>
+
+  <div class="stage">
+    <div class="capsule quick" id="quick" role="dialog" aria-label="Quick search" data-label="quick">
+      <div class="field">
+        <span class="chip"><svg><use href="#i-search"/></svg></span>
+        <input id="quick-input" type="text" role="combobox" aria-expanded="true" aria-controls="quick-list" aria-autocomplete="list" aria-label="Search shortcuts" placeholder="Search shortcuts…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <ul class="rows" id="quick-list" role="listbox" aria-label="Shortcuts" data-label="shortcuts"></ul>
+    </div>
+    <button class="keys" id="keys" type="button" aria-label="Open the quick search" data-label="openQuick">
+      <span class="key round"><svg><use href="#i-command"/></svg></span>
+      <span class="key round"><svg><use href="#i-shift"/></svg></span>
+      <span class="key space"><b data-t="space">Space</b><i data-t="keysHint">Press these keys, or click them</i></span>
+    </button>
+  </div>
+</section>
+
+<section class="actions sun" id="actions">
+  <div class="actions-copy">
+    <h2 data-t="actionsTitle">Each shortcut does one thing.</h2>
+    <p data-t="actionsText">Choose an action, press the combination you want, and the shortcut is ready. You can hold several modifiers together, such as ⌘⌥⌃P.</p>
+    <img class="shot" id="editor" src="images/editor-en.webp" width="920" height="1100" alt="The New shortcut window: a name, the seven actions, and the hotkey ⌘⌥M" loading="lazy">
+  </div>
+  <div class="actions-list">
+    <ul class="big-rows">
+      <li><span class="chip"><svg><use href="#i-window"/></svg></span><div><h3 data-t="a1">Open an app</h3><p data-t="a1d">Starts it, or brings it to the front.</p></div><kbd>⌘ ⌥ M</kbd></li>
+      <li><span class="chip"><svg><use href="#i-link"/></svg></span><div><h3 data-t="a2">Open a website</h3><p data-t="a2d">Opens an address in your default browser.</p></div><kbd>⌘ ⇧ D</kbd></li>
+      <li><span class="chip"><svg><use href="#i-folder"/></svg></span><div><h3 data-t="a3">Open file/folder</h3><p data-t="a3d">Opens a file or a folder on your Mac.</p></div><kbd>⌘ ⌥ ⌃ P</kbd></li>
+      <li><span class="chip"><svg><use href="#i-globe"/></svg></span><div><h3 data-t="a4">Open browser</h3><p data-t="a4d">Opens your default browser.</p></div><kbd>⌘ ⌃ B</kbd></li>
+      <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of the files selected in the Finder.</p></div><kbd>⌘ F5</kbd></li>
+      <li><span class="chip"><svg><use href="#i-terminal"/></svg></span><div><h3><a href="#terminal" data-t="a6">Terminal command</a></h3><p data-t="a6d">Opens a small capsule to run commands.</p></div><kbd>⌘ ⌥ ⌃ T</kbd></li>
+      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Search apps and web</a></h3><p data-t="a7d">Finds an app or searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
+    </ul>
+    <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, or from the menu bar icon.</p>
+  </div>
+</section>
+
+<section class="convert coral" id="convert">
+  <div class="convert-demo">
+    <div class="disc" id="disc" role="group" aria-label="Formats" data-label="formats">
+      <p class="disc-file" id="disc-file"></p>
+    </div>
+    <p class="pill" id="disc-status" role="status"></p>
+    <div class="picker">
+      <p id="samples-label" data-t="sample">Sample file</p>
+      <div id="samples" role="group" aria-labelledby="samples-label"></div>
+    </div>
+  </div>
+  <div class="convert-copy">
+    <h2 data-t="convertTitle">Change a file’s format from the Finder.</h2>
+    <p data-t="convertText">Select one or more files and press the hotkey. The menu shows only the formats that work for all of them.</p>
+    <dl>
+      <dt data-t="cImages">Images</dt><dd data-t="cImagesText">PNG, JPEG, TIFF, GIF, HEIC, and BMP. Rotated photos are straightened.</dd>
+      <dt data-t="cDocs">Documents</dt><dd data-t="cDocsText">Markdown to PDF, PDF to text, and between TXT, RTF, and HTML.</dd>
+      <dt data-t="cMedia">Audio and video</dt><dd data-t="cMediaText">The formats macOS can convert by itself, such as WAV to M4A.</dd>
+    </dl>
+    <p data-t="convertSafe">The new file is saved next to the original, and nothing is overwritten. GPS position, names, comments, and serial numbers are not copied from photos and videos.</p>
+  </div>
+</section>
+
+<section class="terminal leaf" id="terminal">
+  <h2 data-t="terminalTitle">A small Terminal that remembers where you are.</h2>
+  <div class="terminal-body">
+    <div>
+    <form class="capsule shell" id="shell">
+      <div class="output" id="output" role="log" aria-label="Session history" data-label="history" tabindex="0"></div>
+      <div class="field">
+        <span class="chip"><svg><use href="#i-terminal"/></svg></span>
+        <input id="shell-input" type="text" aria-label="Command" data-label="command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="dot" type="submit" aria-label="Run command" data-label="run"><svg><use href="#i-up"/></svg></button>
+      </div>
+    </form>
+    <p class="small demo-note" data-t="terminalDemo">This one is a demo with made-up files. Try ls, cd Photos, or cat Notes.md.</p>
+    </div>
+    <div class="terminal-copy">
+      <p data-t="terminalText">Write a command and read its output in the same capsule. It stays in the folder you moved to, and your earlier commands stay visible until you close it.</p>
+      <dl class="keylist">
+        <dt><kbd>⌘ .</kbd></dt><dd data-t="tStop">Stops the running command.</dd>
+        <dt><kbd>Esc</kbd></dt><dd data-t="tClose">Closes the capsule. A running command goes on, and its result appears when it ends.</dd>
+        <dt><kbd>clear</kbd></dt><dd data-t="tClear">Empties the capsule.</dd>
+      </dl>
+      <p class="small" data-t="terminalLimit">Interactive programs such as sudo, vim, or python3 are not supported.</p>
+    </div>
+  </div>
+</section>
+
+<section class="search pink" id="search">
+  <div class="search-copy">
+    <h2 data-t="searchTitle">Apps first, then the web.</h2>
+    <p data-t="searchText">Type a few letters. Up to five matching apps appear, followed by a web search. Apps are found in every language you use on your Mac, and system apps such as the Finder are included.</p>
+  </div>
+  <div class="capsule finder">
+    <div class="field">
+      <span class="chip"><svg><use href="#i-search"/></svg></span>
+      <input id="finder-input" type="text" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" aria-label="Search apps or the web" data-label="finder" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <ul class="rows" id="finder-list" role="listbox" aria-label="Results" data-label="results"></ul>
+  </div>
+  <div class="engines picker">
+    <p id="engines-label" data-t="engine">Search engine</p>
+    <div id="engines" role="group" aria-labelledby="engines-label"></div>
+  </div>
+</section>
+
+<section class="privacy night" id="privacy">
+  <h2 data-t="privacyTitle">Everything stays on your Mac.</h2>
+  <ul>
+    <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
+    <li data-t="p2">Searches, the list of apps, and Terminal commands are not saved.</li>
+    <li data-t="p3">A web search goes to the engine you chose, through your browser, only when you open that result.</li>
+    <li data-t="p4">The first conversion asks for permission to read the selection in the Finder.</li>
+  </ul>
+</section>
+
+<section class="download sky" id="download">
+  <h2 data-t="downloadTitle">Put it on your Mac.</h2>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.1.1.zip" download>
+    <span data-t="get">Download for Mac</span>
+    <span class="dot"><svg><use href="#i-down"/></svg></span>
+  </a>
+  <p class="small" data-t="downloadMeta">Version 0.1.1, 0.6 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <div class="first">
+    <div>
+      <h3 data-t="firstTitle">The first time you open it</h3>
+      <p data-t="firstText">The app is not signed with an Apple developer account, so macOS blocks it once.</p>
+    </div>
+    <ol>
+      <li data-t="s1">Open the zip file and move Shortcut Launcher to the Applications folder.</li>
+      <li data-t="s2">Open the app. When macOS says it can’t check it, close the message.</li>
+      <li data-t="s3">Go to System Settings → Privacy &amp; Security and choose Open Anyway.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="sky">
+  <p data-t="footer">Shortcut Launcher is available in English, Italian, and Spanish.</p>
+  <p data-t="footerPrivacy">This page has no cookies and no analytics.</p>
+</footer>
+
+<p class="pill toast" id="toast" role="status" hidden></p>
+
+<script src="texts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

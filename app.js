@@ -1,0 +1,386 @@
+/* Languages, the shortcut that opens the quick search, and the demo capsules.
+   Nothing is sent anywhere: the only thing kept is the chosen language, in this browser. */
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const ENGINES = ["Google", "DuckDuckGo", "Bing", "Ecosia", "Brave Search", "Qwant"];
+const KEYS = ["⌘ ⌥ M", "⌘ ⇧ D", "⌘ ⌥ ⌃ P", "⌘ ⌥ F", "⌘ F5", "⌘ ⌥ ⌃ T"];
+const ICONS = ["window", "link", "folder", "search", "convert", "terminal"];
+const FORMATS = [["JPEG", "HEIC", "GIF", "TIFF", "BMP"], ["TXT", "HTML"], ["PDF"]];
+
+let demo = TEXTS.en.demo;
+let engine = ENGINES[0];
+
+function element(tag, properties = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), properties);
+  node.append(...children);
+  return node;
+}
+
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+const fill = (text, ...values) =>
+  values.reduce((result, value, index) => result.replace(result.includes(`%${index + 1}`) ? `%${index + 1}` : "%@", () => value), text);
+
+/** Lowercase without accents, so "musica" finds "Música". */
+const plain = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+let toastTimer;
+function say(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 4200);
+}
+
+/* A field with a list below it: type to filter, ↑ and ↓ to move, Return to open. */
+
+function searchList(input, list, items, open) {
+  let current = [];
+  let selected = 0;
+
+  function select(index) {
+    selected = index;
+    [...list.children].forEach((row, i) => row.setAttribute("aria-selected", String(i === index)));
+    if (current.length) input.setAttribute("aria-activedescendant", `${list.id}-${index}`);
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  function show() {
+    current = items(input.value.trim());
+    list.replaceChildren(...current.map((item, index) => {
+      const row = element("li", { id: `${list.id}-${index}` }, item.mark, element("span", { textContent: item.name }), item.end);
+      row.setAttribute("role", "option");
+      row.addEventListener("pointermove", () => { if (selected !== index) select(index); });
+      row.addEventListener("click", () => open(item));
+      return row;
+    }));
+    if (!current.length && list.id === "quick-list") list.append(element("li", { className: "none", textContent: demo.none }));
+    select(0);
+  }
+
+  input.addEventListener("input", show);
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing || !current.length) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      select((selected + (event.key === "ArrowDown" ? 1 : -1) + current.length) % current.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      open(current[selected]);
+    }
+  });
+  return show;
+}
+
+/* Quick search */
+
+const quick = $("quick");
+const quickInput = $("quick-input");
+const keys = [...$("keys").children];
+let pointer = null;
+let introduction = [];
+
+const chip = (name) => element("span", { className: "chip" }, icon(name));
+
+const showQuick = searchList(quickInput, $("quick-list"), (query) =>
+  demo.rows
+    .map((name, index) => ({ name, index, mark: chip(ICONS[index]), end: element("kbd", { textContent: KEYS[index] }) }))
+    .filter(({ name }) => plain(name).includes(plain(query))),
+(item) => {
+  const section = { 3: "search", 4: "convert", 5: "terminal" }[item.index];
+  if (section || quick.classList.contains("at-pointer")) closeQuick();
+  if (!section) return say(fill(demo.opens, item.name));
+  $(section).scrollIntoView();
+  if (section !== "convert") $(section === "search" ? "finder-input" : "shell-input").focus({ preventScroll: true });
+});
+
+function press(count) {
+  keys.forEach((key, index) => key.classList.toggle("down", index < count));
+}
+
+function openQuick(place, takesFocus = true) {
+  introduction.forEach(clearTimeout);
+  introduction = [];
+  quickInput.value = "";
+  showQuick();
+  const isFloating = Boolean(place);
+  if (isFloating !== quick.classList.contains("at-pointer")) {
+    // The capsule must start from its new place, not travel to it.
+    quick.style.transition = "none";
+    quick.classList.add("closed");
+    quick.classList.toggle("at-pointer", isFloating);
+  }
+  if (place) {
+    const limit = (value, size, room) => Math.max(16, Math.min(value, room - size - 16));
+    quick.style.left = `${limit(place.x - quick.offsetWidth / 2, quick.offsetWidth, innerWidth)}px`;
+    quick.style.top = `${limit(place.y + 14, quick.offsetHeight, innerHeight)}px`;
+  } else {
+    quick.style.left = quick.style.top = "";
+  }
+  void quick.offsetWidth;
+  quick.style.transition = "";
+  quick.classList.remove("closed");
+  if (takesFocus) quickInput.focus({ preventScroll: true });
+}
+
+function closeQuick() {
+  const hadFocus = quick.contains(document.activeElement);
+  quick.classList.add("closed");
+  if (hadFocus) $("keys").focus({ preventScroll: true });
+}
+
+$("keys").addEventListener("click", (event) => {
+  // A tap would also bring up the phone's keyboard, over the capsule.
+  openQuick(null, event.pointerType !== "touch");
+});
+
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "mouse") pointer = { x: event.clientX, y: event.clientY };
+}, { passive: true });
+
+document.addEventListener("pointerdown", (event) => {
+  if (quick.classList.contains("at-pointer") && !quick.contains(event.target)) closeQuick();
+});
+
+document.addEventListener("keydown", (event) => {
+  const command = event.metaKey || event.ctrlKey;
+  if (command) {
+    keys[0].classList.add("down");
+    keys[1].classList.toggle("down", event.shiftKey);
+  }
+  if (command && event.shiftKey && event.code === "Space") {
+    event.preventDefault();
+    press(3);
+    openQuick(pointer);
+  } else if (event.key === "Escape" && !quick.classList.contains("closed") && (quick.contains(document.activeElement) || quick.classList.contains("at-pointer"))) {
+    closeQuick();
+  }
+});
+document.addEventListener("keyup", (event) => {
+  const command = event.metaKey || event.ctrlKey;
+  keys[2].classList.remove("down");
+  keys[1].classList.toggle("down", command && event.shiftKey);
+  keys[0].classList.toggle("down", command);
+});
+addEventListener("blur", () => press(0));
+
+/* Conversion ring */
+
+let sample = 0;
+
+function fileIcon(format) {
+  const holder = document.createElement("div");
+  holder.innerHTML = `<svg viewBox="0 0 60 74" aria-hidden="true"><path fill="#f4f4f5" d="M6 0h34l20 20v48a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6Z"/><path fill="#cfd0d4" d="M40 0v14a6 6 0 0 0 6 6h14Z"/><text x="30" y="52" text-anchor="middle" fill="#55565c" font-size="15" font-weight="700" font-family="-apple-system, system-ui, sans-serif">${format}</text></svg>`;
+  return holder.firstChild;
+}
+
+function showDisc() {
+  const file = demo.files[sample];
+  const formats = FORMATS[sample];
+  $("disc-file").textContent = file;
+  $("disc-status").textContent = demo.choose;
+  $("disc").querySelectorAll(".format").forEach((node) => node.remove());
+  formats.forEach((format, index) => {
+    const button = element("button", { type: "button", className: "format" }, fileIcon(format), element("span", { textContent: format }));
+    button.style.setProperty("--turn", `${(index * 360) / formats.length}deg`);
+    button.setAttribute("aria-label", format);
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      $("disc").querySelectorAll(".format").forEach((node) => node.setAttribute("aria-pressed", String(node === button)));
+      $("disc-status").textContent = fill(demo.saved, file.replace(/\.\w+$/, `.${format.toLowerCase().replace("jpeg", "jpg")}`));
+    });
+    $("disc").append(button);
+  });
+  $("samples").replaceChildren(...demo.files.map((name, index) => {
+    const button = element("button", { type: "button", textContent: name });
+    button.setAttribute("aria-pressed", String(index === sample));
+    button.addEventListener("click", () => {
+      sample = index;
+      showDisc();
+      $("samples").children[index].focus({ preventScroll: true });
+    });
+    return button;
+  }));
+}
+
+/* Terminal: a few commands over made-up files */
+
+let folder = [];
+let recent = [];
+let recentIndex = 0;
+
+const entryAt = (path) => path.reduce((place, name) => (place && typeof place === "object" ? place[name] : undefined), demo.home);
+
+function resolve(path = "~") {
+  const steps = path.startsWith("~") ? [] : [...folder];
+  for (const step of path.replace(/^~\/?/, "").split("/")) {
+    if (step === "..") steps.pop();
+    else if (step && step !== ".") {
+      const names = Object.keys(entryAt(steps) ?? {});
+      steps.push(names.find((name) => plain(name) === plain(step)) ?? step);
+    }
+  }
+  return steps;
+}
+
+function run(line) {
+  const [name, ...rest] = line.match(/"[^"]*"|\S+/g).map((word) => word.replace(/^"|"$/g, ""));
+  const argument = rest.find((word) => !word.startsWith("-"));
+  const target = resolve(name === "cd" ? argument : argument ?? ".");
+  const found = entryAt(target);
+  const missing = `${name}: ${argument}: No such file or directory`;
+  switch (name) {
+    case "ls":
+      if (found === undefined) return [missing, 1];
+      return [typeof found === "string" ? argument : Object.keys(found).join("\n"), 0];
+    case "cd":
+      if (found === undefined) return [`cd: no such file or directory: ${argument}`, 1];
+      if (typeof found === "string") return [`cd: not a directory: ${argument}`, 1];
+      folder = target;
+      return ["", 0];
+    case "cat":
+      if (!argument) return ["", 0];
+      if (found === undefined) return [missing, 1];
+      return typeof found === "string" ? [found, 0] : [`cat: ${argument}: Is a directory`, 1];
+    case "pwd": return [["~", ...folder].join("/"), 0];
+    case "echo": return [rest.join(" "), 0];
+    case "date": return [new Date().toString(), 0];
+    default: return [`zsh: command not found: ${name}`, 127];
+  }
+}
+
+function enter(line) {
+  const place = folder.at(-1);
+  const prompt = element("p", {});
+  if (place) prompt.append(element("i", { textContent: `${place} ` }));
+  prompt.append(element("b", { textContent: "› " }), line);
+  const [text, code] = run(line);
+  $("output").append(prompt);
+  if (text) $("output").append(element("pre", { textContent: text }));
+  if (code) $("output").append(element("pre", { className: "dim", textContent: fill(demo.ended, String(code)) }));
+  else if (!text) $("output").append(element("pre", { className: "dim", textContent: demo.noOutput }));
+  $("output").scrollTop = $("output").scrollHeight;
+}
+
+function showPlace() {
+  $("shell-input").placeholder = folder.length ? fill(demo.commandIn, folder.at(-1)) : demo.command;
+}
+
+function startShell() {
+  folder = [];
+  $("output").replaceChildren();
+  demo.session.forEach(enter);
+  showPlace();
+}
+
+$("shell").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const line = $("shell-input").value.trim();
+  $("shell-input").value = "";
+  if (!line) return;
+  recent.push(line);
+  recentIndex = recent.length;
+  if (line === "clear") $("output").replaceChildren();
+  else enter(line);
+  showPlace();
+});
+$("shell-input").addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  event.preventDefault();
+  recentIndex = Math.max(0, Math.min(recent.length, recentIndex + (event.key === "ArrowUp" ? -1 : 1)));
+  event.target.value = recent[recentIndex] ?? "";
+});
+
+/* Search apps and web */
+
+const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
+  if (!query) return [];
+  const wanted = plain(query);
+  const apps = demo.apps
+    .filter((name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted)))
+    .slice(0, 5)
+    .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
+  return [...apps, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
+}, (item) => say(item.isApp ? fill(demo.opens, item.name) : fill(demo.searches, engine, item.name)));
+
+function showEngines() {
+  $("engines").replaceChildren(...ENGINES.map((name) => {
+    const button = element("button", { type: "button", textContent: name });
+    button.setAttribute("aria-pressed", String(name === engine));
+    button.addEventListener("click", () => {
+      engine = name;
+      showEngines();
+      $("engines").children[ENGINES.indexOf(name)].focus({ preventScroll: true });
+      showFinder();
+    });
+    return button;
+  }));
+  $("finder-input").placeholder = fill(demo.finderHint, engine);
+}
+
+/* Languages: the page starts in the visitor's, like the app */
+
+const description = document.querySelector('meta[name="description"]');
+for (const node of document.querySelectorAll("[data-t]")) TEXTS.en[node.dataset.t] = node.textContent;
+TEXTS.en.pageTitle = document.title;
+TEXTS.en.pageDescription = description.content;
+
+function speak(language) {
+  const texts = TEXTS[language];
+  demo = texts.demo;
+  document.documentElement.lang = language;
+  document.title = texts.pageTitle;
+  description.content = texts.pageDescription;
+  for (const node of document.querySelectorAll("[data-t]")) node.textContent = texts[node.dataset.t];
+  for (const node of document.querySelectorAll("[data-label]")) {
+    node.setAttribute("aria-label", texts.labels[node.dataset.label] ?? demo[node.dataset.label]);
+  }
+  for (const node of document.querySelectorAll("[data-lang]")) {
+    node.setAttribute("aria-pressed", String(node.dataset.lang === language));
+  }
+  $("editor").src = `images/editor-${language}.webp`;
+  $("editor").alt = texts.labels.editor;
+  quickInput.placeholder = demo.quickHint;
+  quickInput.setAttribute("aria-label", demo.quickHint.replace("…", ""));
+  $("finder-input").value = demo.typed;
+  recent = [];
+  recentIndex = 0;
+  showQuick();
+  showDisc();
+  startShell();
+  showEngines();
+  showFinder();
+}
+
+function remembered() {
+  try { return localStorage.getItem("language"); } catch { return null; }
+}
+
+for (const button of document.querySelectorAll("[data-lang]")) {
+  button.addEventListener("click", () => {
+    try { localStorage.setItem("language", button.dataset.lang); } catch { /* The choice lasts until the page closes. */ }
+    speak(button.dataset.lang);
+  });
+}
+
+speak([new URLSearchParams(location.search).get("lang"), remembered(), ...navigator.languages.map((tag) => tag.slice(0, 2)), "en"]
+  .find((language) => Object.hasOwn(TEXTS, language ?? "")));
+
+/* The page opens by pressing its own shortcut once */
+
+if (!calm.matches) {
+  quick.classList.add("closed");
+  introduction = [
+    setTimeout(() => press(1), 700),
+    setTimeout(() => press(2), 900),
+    setTimeout(() => press(3), 1120),
+    setTimeout(() => openQuick(null, false), 1240),
+  ];
+  setTimeout(() => press(0), 1560);
+}
