@@ -322,6 +322,8 @@ main > .download { padding-bottom: clamp(48px, 6vw, 88px); }
 .first ol { counter-reset: step; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .first li { counter-increment: step; text-wrap: pretty; }
 .first li::before { content: counter(step); display: block; margin-bottom: 8px; font: 600 2rem/1 var(--display); }
+.next { margin-top: 36px; max-width: 74ch; }
+main > .download > .next { max-width: 74ch; margin-inline: 0; }
 
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding: 26px var(--pad) 34px; font-size: 0.9375rem; }
 
