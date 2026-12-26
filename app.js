@@ -57,10 +57,11 @@ function searchList(input, list, items, open) {
       const row = element("li", { id: `${list.id}-${index}` }, item.mark, element("span", { textContent: item.name }), item.end);
       row.setAttribute("role", "option");
       row.addEventListener("pointermove", () => { if (selected !== index) select(index); });
-      row.addEventListener("click", () => open(item));
+      row.addEventListener("click", (event) => open(item, event.metaKey));
       return row;
     }));
-    if (!current.length && list.id === "quick-list") list.append(element("li", { className: "none", textContent: demo.none }));
+    const nothing = list.id === "quick-list" ? demo.none : input.value.trim().length > 1 && demo.noFiles;
+    if (!current.length && nothing) list.append(element("li", { className: "none", textContent: nothing }));
     select(0);
   }
 
@@ -72,7 +73,7 @@ function searchList(input, list, items, open) {
       select((selected + (event.key === "ArrowDown" ? 1 : -1) + current.length) % current.length);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      open(current[selected]);
+      open(current[selected], event.metaKey);
     }
   });
   return show;
@@ -367,19 +368,22 @@ const written = (value) => value.toLocaleString(document.documentElement.lang, {
 
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
+  if (query.startsWith("!")) {
+    const words = plain(query.slice(1)).split(" ").filter(Boolean);
+    return !words.length ? [] : demo.documents.filter(([name]) => words.every((word) => plain(name).includes(word)))
+      .map(([name, folder]) => ({ name, isApp: true, mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
+  }
   const wanted = plain(query);
   const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
   const result = calculate(query);
   const sums = result === undefined ? []
     : [{ name: written(result), says: fill(demo.copies, written(result)), mark: element("span", { className: "chip", textContent: "=" }), end: element("em", { textContent: demo.copy }) }];
-  const files = wanted.length < 2 ? [] : demo.documents.filter(([name]) => matches(name))
-    .map(([name, folder]) => ({ name, isApp: true, mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
   const apps = demo.apps
     .filter(matches)
     .slice(0, 5)
     .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
-  return [...sums, ...apps, ...files, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
-}, (item) => say(item.says ?? (item.isApp ? fill(demo.opens, item.name) : fill(demo.searches, engine, item.name))));
+  return [...sums, ...apps, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
+}, (item, showsInFinder) => say(item.says ?? (item.isApp ? fill(showsInFinder ? demo.shows : demo.opens, item.name) : fill(demo.searches, engine, item.name))));
 
 function showTries() {
   $("tries").replaceChildren(...demo.tries.map((text) => {
