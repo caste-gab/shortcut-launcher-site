@@ -63,7 +63,7 @@ function searchList(input, list, items, open) {
       row.addEventListener("click", (event) => open(item, event.metaKey));
       return row;
     }));
-    const nothing = list.id === "quick-list" ? demo.none : input.value.trim().length > 1 && demo.noFiles;
+    const nothing = list.id === "quick-list" ? demo.none : readNote(input.value.trim()) === "" ? demo.writeNote : input.value.trim().length > 1 && demo.noFiles;
     if (!current.length && nothing) list.append(element("li", { className: "none", textContent: nothing }));
     select(0);
   }
@@ -456,6 +456,19 @@ function readTimer(text) {
   return { seconds: seconds <= 360000 ? seconds : 0, name: name.trim().replace(/\s+/g, " ") };
 }
 
+/** The ✕ of a row, which leaves the cursor where the visitor is writing. */
+function removeButton(label, act) {
+  const remove = element("button", { type: "button", className: "remove" }, icon("close"));
+  remove.setAttribute("aria-label", label);
+  remove.addEventListener("click", (event) => {
+    event.stopPropagation();
+    act();
+    showFinder();
+    $("finder-input").focus({ preventScroll: true });
+  });
+  return remove;
+}
+
 function timerRows({ seconds, name }) {
   const start = (length) => ({
     name: [lasting(length), name].filter(Boolean).join(" · "), starts: { seconds: length, name },
@@ -463,19 +476,29 @@ function timerRows({ seconds, name }) {
   });
   const running = timers.map((timer) => {
     const title = timer.name || demo.timer;
-    const remove = element("button", { type: "button", className: "remove" }, icon("close"));
-    remove.setAttribute("aria-label", fill(demo.removeTimer, title));
-    remove.addEventListener("click", (event) => {
-      event.stopPropagation();
-      timers = timers.filter((other) => other !== timer);
-      showFinder();
-      $("finder-input").focus({ preventScroll: true });
-    });
+    const remove = removeButton(fill(demo.removeTimer, title), () => { timers = timers.filter((other) => other !== timer); });
     const left = element("b", { textContent: clock(secondsLeft(timer)) });
     timer.node = left;
     return { name: title, timer, mark: chip("timer"), end: element("span", { className: "left" }, left, remove) };
   });
   return seconds ? [start(seconds), ...running] : [...running, ...[300, 600, 1500].map(start)];
+}
+
+/** Notes that last until the page closes. The app keeps them in a text file. */
+let notes = [];
+
+/** What follows an open quotation mark. Undefined when the marks are closed: that is a search for the exact words. */
+function readNote(text) {
+  return /^["“”„«»]/.test(text) && text.match(/["“”„«»]/g).length % 2 ? text.slice(1).trim() : undefined;
+}
+
+function noteRows(text) {
+  const words = plain(text).split(" ").filter(Boolean);
+  const saved = notes.filter((note) => words.every((word) => plain(note.text).includes(word))).map((note) => ({
+    name: note.text, says: fill(demo.copies, note.text), mark: chip("note"),
+    end: element("span", { className: "left" }, removeButton(fill(demo.removeNote, note.text), () => { notes = notes.filter((other) => other !== note); })),
+  }));
+  return text ? [{ name: text, note: text, mark: chip("pencil"), end: element("em", { textContent: demo.addNote }) }, ...saved] : saved;
 }
 
 setInterval(() => {
@@ -489,6 +512,8 @@ setInterval(() => {
 
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
+  const note = readNote(query);
+  if (note !== undefined) return noteRows(note);
   if (query.startsWith("!")) {
     const words = plain(query.slice(1)).split(" ").filter(Boolean);
     return !words.length ? [] : demo.documents.filter(([name]) => words.every((word) => plain(name).includes(word)))
@@ -522,6 +547,10 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (item.starts) {
     timers = [...timers, { name: item.starts.name, end: Date.now() + item.starts.seconds * 1000 }].sort((a, b) => a.end - b.end);
     $("finder-input").value = "timer";
+    showFinder();
+  } else if (item.note) {
+    notes = [{ text: item.note }, ...notes];
+    $("finder-input").value = '"';
     showFinder();
   } else if (item.timer) return;
   else if (item.says) say(item.says);
@@ -601,6 +630,7 @@ function speak(language) {
   quickInput.placeholder = demo.quickHint;
   quickInput.setAttribute("aria-label", demo.quickHint.replace("…", ""));
   $("finder-input").value = demo.typed;
+  notes = demo.notes.map((text) => ({ text }));
   recent = [];
   recentIndex = 0;
   choosesSize = false;
