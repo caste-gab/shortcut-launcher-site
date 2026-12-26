@@ -307,6 +307,13 @@ main > .terminal > *, main > .search > * { max-width: none; margin-inline: 0; }
 .tries { margin-top: 28px; }
 .engines { margin-top: 16px; }
 
+/* Looks */
+
+.looks { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+main > .looks > * { max-width: none; margin-inline: 0; }
+.looks-copy > p, .looks .picker { margin-top: 22px; }
+.looks .shot { width: min(100%, 760px); margin-top: 0; justify-self: end; border-radius: clamp(10px, 2vw, 26px); }
+
 /* Privacy */
 
 .privacy h2 { font-size: clamp(2.1rem, 5.600vw, 5.250rem); line-height: 1.06; }
@@ -338,9 +345,9 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 /* Smaller windows and phones */
 
 @media (max-width: 1080px) {
-  .actions, .convert, .terminal-body { grid-template-columns: minmax(0, 1fr); }
+  .actions, .convert, .terminal-body, .looks { grid-template-columns: minmax(0, 1fr); }
   .actions-copy { display: grid; }
-  .shot { justify-self: center; }
+  .shot, .looks .shot { justify-self: center; }
   .terminal-body { align-items: start; }
   .first { grid-template-columns: minmax(0, 1fr); }
 }

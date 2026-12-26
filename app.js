@@ -555,6 +555,27 @@ function showEngines() {
   $("finder-input").placeholder = fill(demo.finderHint, engine);
 }
 
+/* Looks: the same window with the colors of the app's settings */
+
+const LOOKS = ["dark", "icons", "windows"];
+let look = LOOKS[0];
+
+function showLooks() {
+  $("look-choices").replaceChildren(...LOOKS.map((name, index) => {
+    const button = element("button", { type: "button", textContent: demo.looks[index] });
+    button.setAttribute("aria-pressed", String(name === look));
+    button.addEventListener("click", () => {
+      look = name;
+      showLooks();
+      $("look-choices").children[index].focus({ preventScroll: true });
+    });
+    return button;
+  }));
+  const language = document.documentElement.lang;
+  $("look").src = `images/looks-${look}-${language}.webp`;
+  $("look").alt = fill(TEXTS[language].labels.look, demo.looks[LOOKS.indexOf(look)]);
+}
+
 /* Languages: the page starts in the visitor's, like the app */
 
 const description = document.querySelector('meta[name="description"]');
@@ -589,6 +610,7 @@ function speak(language) {
   showTries();
   showEngines();
   showFinder();
+  showLooks();
 }
 
 function remembered() {
