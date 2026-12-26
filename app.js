@@ -426,6 +426,67 @@ function convertUnits(text) {
   return undefined;
 }
 
+/** Timers that really count, as in the app, until the page closes. */
+let timers = [];
+const secondsLeft = (timer) => Math.max(0, Math.ceil((timer.end - Date.now()) / 1000));
+const two = (value) => String(value).padStart(2, "0");
+const clock = (seconds) => (seconds >= 3600 ? `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}` : Math.floor(seconds / 60)) + `:${two(seconds % 60)}`;
+const lasting = (seconds) => [[Math.floor(seconds / 3600), "h"], [Math.floor(seconds / 60) % 60, "min"], [seconds % 60, "s"]]
+  .filter(([amount]) => amount).map((part) => part.join(" ")).join(" ");
+
+/** "timer 10 min pasta" becomes 600 seconds and a name. Undefined when the text is not about timers. */
+function readTimer(text) {
+  const [, rest] = text.match(/^(?:timer|temporizador)(?:\s+(.*))?$/i) ?? [undefined, null];
+  if (rest === null) return undefined;
+  let name = rest ?? "", seconds = 0;
+  const take = (pattern, value) => {
+    const found = name.match(pattern);
+    if (found) { seconds += value(found); name = name.replace(pattern, " "); }
+    return Boolean(found);
+  };
+  const number = (digits) => Number(digits.replace(",", "."));
+  if (!take(/(?<!\S)(\d{1,3}):([0-5]\d)(?!\S)/, ([, minutes, rest]) => minutes * 60 + Number(rest))) {
+    const joined = take(/(?<!\S)(\d+)h(\d{1,2})(?!\S)/i, ([, hours, minutes]) => hours * 3600 + minutes * 60);
+    const hours = take(/(?<!\S)(\d+(?:[.,]\d+)?)\s*(?:h|or[ae]|horas?|hours?)(?![a-z])/i, ([, hours]) => number(hours) * 3600);
+    const minutes = take(/(?<!\S)(\d+(?:[.,]\d+)?)\s*(?:m|mins?|minut[oie]s?|minutos)(?![a-z])/i, ([, minutes]) => number(minutes) * 60);
+    const rest = take(/(?<!\S)(\d+)\s*(?:s|secs?|second[ois]|seconds|segundos?)(?![a-z])/i, ([, seconds]) => Number(seconds));
+    if (!joined && !hours && !minutes && !rest) take(/(?<!\S)(\d+(?:[.,]\d+)?)(?!\S)/, ([, minutes]) => number(minutes) * 60);
+  }
+  seconds = Math.round(seconds);
+  return { seconds: seconds <= 360000 ? seconds : 0, name: name.trim().replace(/\s+/g, " ") };
+}
+
+function timerRows({ seconds, name }) {
+  const start = (length) => ({
+    name: [lasting(length), name].filter(Boolean).join(" · "), starts: { seconds: length, name },
+    mark: chip("timer"), end: element("em", { textContent: demo.startTimer }),
+  });
+  const running = timers.map((timer) => {
+    const title = timer.name || demo.timer;
+    const remove = element("button", { type: "button", className: "remove" }, icon("close"));
+    remove.setAttribute("aria-label", fill(demo.removeTimer, title));
+    remove.addEventListener("click", (event) => {
+      event.stopPropagation();
+      timers = timers.filter((other) => other !== timer);
+      showFinder();
+      $("finder-input").focus({ preventScroll: true });
+    });
+    const left = element("b", { textContent: clock(secondsLeft(timer)) });
+    timer.node = left;
+    return { name: title, timer, mark: chip("timer"), end: element("span", { className: "left" }, left, remove) };
+  });
+  return seconds ? [start(seconds), ...running] : [...running, ...[300, 600, 1500].map(start)];
+}
+
+setInterval(() => {
+  const ended = timers.filter((timer) => timer.end <= Date.now());
+  for (const timer of timers) if (timer.node) timer.node.textContent = clock(secondsLeft(timer));
+  if (!ended.length) return;
+  timers = timers.filter((timer) => !ended.includes(timer));
+  say(ended.map((timer) => fill(demo.timeUp, timer.name || demo.timer)).join(" · "));
+  if (readTimer($("finder-input").value.trim())) showFinder();
+}, 250);
+
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
   if (query.startsWith("!")) {
@@ -440,6 +501,8 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     const wanted = rest.join(" ");
     return [{ name: wanted, says: fill(demo.searches, site, wanted), mark: chip("search"), end: element("em", { textContent: fill(demo.engine, site) }) }, web];
   }
+  const timer = readTimer(query);
+  if (timer) return [...timerRows(timer), web];
   const wanted = plain(query);
   const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
   const sum = calculate(query);
@@ -456,7 +519,12 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
   return [...results, ...[...shortcuts, ...apps].slice(0, 5), web];
 }, (item, showsInFinder) => {
-  if (item.says) say(item.says);
+  if (item.starts) {
+    timers = [...timers, { name: item.starts.name, end: Date.now() + item.starts.seconds * 1000 }].sort((a, b) => a.end - b.end);
+    $("finder-input").value = "timer";
+    showFinder();
+  } else if (item.timer) return;
+  else if (item.says) say(item.says);
   else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : demo.opens, item.name));
   else say(fill(demo.searches, engine, item.name));
 });

@@ -297,6 +297,12 @@ main > .terminal > *, main > .search > * { max-width: none; margin-inline: 0; }
 .finder .rows .chip { width: clamp(38px, 3.800vw, 54px); height: clamp(38px, 3.800vw, 54px); font-size: clamp(20px, 2vw, 28px); }
 .finder .rows em { font-size: 0.8em; padding-right: 16px; }
 .finder .rows kbd { font-size: 0.62em; }
+.finder .left { flex: none; display: flex; align-items: center; gap: 0.7em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.finder .remove {
+  display: grid; place-items: center; width: clamp(34px, 3vw, 44px); height: clamp(34px, 3vw, 44px);
+  border-radius: 50%; background: var(--fill); font-size: 0.85em;
+}
+.finder .remove:hover { background: #fff; color: #000; }
 .finder .tile { border-radius: 28%; font: 600 0.8em/1 var(--display); }
 .tries { margin-top: 28px; }
 .engines { margin-top: 16px; }
