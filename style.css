@@ -296,6 +296,7 @@ main > .terminal > *, main > .search > * { max-width: none; margin-inline: 0; }
 .finder .rows li { min-height: clamp(54px, 5.200vw, 74px); gap: clamp(14px, 2.200vw, 32px); padding-left: clamp(8px, 0.900vw, 12px); }
 .finder .rows .chip { width: clamp(38px, 3.800vw, 54px); height: clamp(38px, 3.800vw, 54px); font-size: clamp(20px, 2vw, 28px); }
 .finder .rows em { font-size: 0.8em; padding-right: 16px; }
+.finder .rows kbd { font-size: 0.62em; }
 .finder .tile { border-radius: 28%; font: 600 0.8em/1 var(--display); }
 .tries { margin-top: 28px; }
 .engines { margin-top: 16px; }

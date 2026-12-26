@@ -5,7 +5,10 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const ENGINES = ["Google", "DuckDuckGo", "Bing", "Ecosia", "Brave Search", "Qwant"];
 const KEYS = ["⌘ ⌥ M", "⌘ ⇧ D", "⌘ ⌥ ⌃ P", "⌘ ⌥ F", "⌘ F5", "⌘ ⌥ ⌃ T"];
 const ICONS = ["window", "link", "folder", "search", "convert", "terminal"];
-const FORMATS = [["JPEG", "HEIC", "GIF", "TIFF", "BMP"], ["TXT", "HTML"], ["PDF"]];
+const FORMATS = [["BMP", "GIF", "HEIC", "JPEG", "TIFF"], ["HTML", "TXT"], ["PDF"]];
+/** The sizes offered for the sample image, by their longest side in pixels. */
+const SIZES = [1280, 640, 320];
+const SITES = { yt: "YouTube", wiki: "Wikipedia", maps: "Google Maps" };
 
 let demo = TEXTS.en.demo;
 let engine = ENGINES[0];
@@ -174,6 +177,7 @@ addEventListener("blur", () => press(0));
 /* Conversion ring */
 
 let sample = 0;
+let choosesSize = false;
 
 function fileIcon(format) {
   const holder = document.createElement("div");
@@ -181,20 +185,50 @@ function fileIcon(format) {
   return holder.firstChild;
 }
 
+/** A dark tile with a symbol, for the choices that are not a format. */
+function toolIcon(lines, size = 1) {
+  const holder = document.createElement("div");
+  holder.innerHTML = `<svg viewBox="0 0 60 74" aria-hidden="true"><rect y="7" width="60" height="60" rx="15" fill="#2c2c2f"/><g transform="translate(30 37) scale(${size})" fill="none" stroke="#fff" stroke-width="${3 / size}">${lines}</g></svg>`;
+  return holder.firstChild;
+}
+const PICTURE = '<rect x="-17" y="-13" width="34" height="26" rx="5"/><path d="m-16 8 9-9 7 7 6-5 10 8"/>';
+
+/** What the ring offers for the sample: its formats and, for the image, the same tools as the app. */
+function choices() {
+  const saved = (suffix, type) => demo.files[sample].replace(/\.\w+$/, `${suffix}.${type}`);
+  if (choosesSize) {
+    return [
+      ...SIZES.map((side, index) => ({ name: `${side} px`, icon: toolIcon(PICTURE, 1.1 - index * 0.25), saves: saved(`-${side}px`, "png") })),
+      { name: demo.back, icon: toolIcon('<path d="M5-11-6 0 5 11"/>'), opens: false },
+    ];
+  }
+  const formats = FORMATS[sample].map((name) => ({ name, icon: fileIcon(name), saves: saved("-converted", name.toLowerCase()) }));
+  return sample ? formats : [
+    ...formats,
+    { name: demo.resize, icon: toolIcon('<path d="M-15-15-4-4M-4-13v9h-9M15 15 4 4M4 13V4h9"/>'), opens: true },
+    { name: "PDF", icon: fileIcon("PDF"), saves: saved("-converted", "pdf") },
+  ];
+}
+
 function showDisc() {
-  const file = demo.files[sample];
-  const formats = FORMATS[sample];
-  $("disc-file").textContent = file;
-  $("disc-status").textContent = demo.choose;
+  const items = choices();
+  $("disc-file").textContent = demo.files[sample];
+  $("disc-status").textContent = choosesSize ? demo.chooseSize : demo.choose;
   $("disc").querySelectorAll(".format").forEach((node) => node.remove());
-  formats.forEach((format, index) => {
-    const button = element("button", { type: "button", className: "format" }, fileIcon(format), element("span", { textContent: format }));
-    button.style.setProperty("--turn", `${(index * 360) / formats.length}deg`);
-    button.setAttribute("aria-label", format);
-    button.setAttribute("aria-pressed", "false");
+  items.forEach((item, index) => {
+    const button = element("button", { type: "button", className: "format" }, item.icon, element("span", { textContent: item.name }));
+    button.style.setProperty("--turn", `${(index * 360) / items.length}deg`);
+    button.setAttribute("aria-label", item.name);
+    if (item.saves) button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => {
-      $("disc").querySelectorAll(".format").forEach((node) => node.setAttribute("aria-pressed", String(node === button)));
-      $("disc-status").textContent = fill(demo.saved, file.replace(/\.\w+$/, `.${format.toLowerCase().replace("jpeg", "jpg")}`));
+      if (!item.saves) {
+        choosesSize = item.opens;
+        showDisc();
+        $("disc").querySelector(".format").focus({ preventScroll: true });
+        return;
+      }
+      $("disc").querySelectorAll("[aria-pressed]").forEach((node) => node.setAttribute("aria-pressed", String(node === button)));
+      $("disc-status").textContent = fill(demo.saved, item.saves);
     });
     $("disc").append(button);
   });
@@ -203,6 +237,7 @@ function showDisc() {
     button.setAttribute("aria-pressed", String(index === sample));
     button.addEventListener("click", () => {
       sample = index;
+      choosesSize = false;
       showDisc();
       $("samples").children[index].focus({ preventScroll: true });
     });
@@ -366,6 +401,31 @@ function calculate(text) {
 
 const written = (value) => value.toLocaleString(document.documentElement.lang, { maximumSignificantDigits: 12 });
 
+/** Some of the units of the app, with their value in the base unit of each kind. */
+const UNITS = [
+  { cm: [0.01, "cm", "centimetri", "centimetros", "centimeters"], m: [1, "m", "metri", "metros", "meters"], km: [1000, "km", "chilometri", "kilometros", "kilometers"],
+    in: [0.0254, "in", "pollici", "pulgadas", "inches"], ft: [0.3048, "ft", "piedi", "pies", "feet"], mi: [1609.344, "mi", "miglia", "millas", "miles"] },
+  { g: [0.001, "g", "grammi", "gramos", "grams"], kg: [1, "kg", "chili", "kilos"], oz: [0.028349523125, "oz", "once", "onzas", "ounces"], lb: [0.45359237, "lb", "lbs", "libbre", "libras", "pounds"] },
+  { ml: [0.001, "ml"], l: [1, "l", "litri", "litros", "liters", "litres"], cup: [0.2365882365, "cup", "cups", "tazze", "tazas"], gal: [3.785411784, "gal", "galloni", "galones", "gallons"] },
+  { "km/h": [1 / 3.6, "km/h", "kmh"], mph: [0.44704, "mph"], "m/s": [1, "m/s"] },
+  { "°C": [1, "c", "°c", "celsius"], "°F": [5 / 9, "f", "°f", "fahrenheit"] },
+];
+
+/** "10 km to miles" becomes "6.2137 mi". Undefined when the text is not a conversion. */
+function convertUnits(text) {
+  const [, amount, from, to] = plain(text).match(/^(-?\d+(?:[.,]\d+)?)\s*(\S+)\s+(?:in|a|to|en|as)\s+(\S+)$/) ?? [];
+  if (!amount) return undefined;
+  for (const kind of UNITS) {
+    const find = (name) => Object.entries(kind).find(([, [, ...names]]) => names.includes(name));
+    const source = find(from), target = find(to);
+    if (!source || !target) continue;
+    const zero = (symbol) => (symbol === "°F" ? 32 : 0);
+    const value = ((Number(amount.replace(",", ".")) - zero(source[0])) * source[1][0]) / target[1][0] + zero(target[0]);
+    return `${value.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 4 })} ${target[0]}`;
+  }
+  return undefined;
+}
+
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
   if (query.startsWith("!")) {
@@ -373,17 +433,33 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     return !words.length ? [] : demo.documents.filter(([name]) => words.every((word) => plain(name).includes(word)))
       .map(([name, folder]) => ({ name, isApp: true, mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
   }
+  const web = { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) };
+  const [word, ...rest] = query.split(/\s+/);
+  const site = SITES[plain(word)];
+  if (Object.hasOwn(SITES, plain(word)) && rest.length) {
+    const wanted = rest.join(" ");
+    return [{ name: wanted, says: fill(demo.searches, site, wanted), mark: chip("search"), end: element("em", { textContent: fill(demo.engine, site) }) }, web];
+  }
   const wanted = plain(query);
   const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
-  const result = calculate(query);
-  const sums = result === undefined ? []
-    : [{ name: written(result), says: fill(demo.copies, written(result)), mark: element("span", { className: "chip", textContent: "=" }), end: element("em", { textContent: demo.copy }) }];
+  const sum = calculate(query);
+  const result = sum === undefined ? convertUnits(query) : written(sum);
+  const results = result === undefined ? []
+    // The app copies the number alone, ready for a spreadsheet.
+    : [{ name: result, says: fill(demo.copies, result.split(" ")[0]), mark: element("span", { className: "chip", textContent: "=" }), end: element("em", { textContent: demo.copy }) }];
+  // Magic search does not offer itself, nor a shortcut that only opens an app of the list.
+  const shortcuts = demo.rows
+    .map((name, index) => ({ name, index, mark: chip(ICONS[index]), end: element("kbd", { textContent: KEYS[index] }) }))
+    .filter(({ name, index }) => index !== 0 && index !== 3 && matches(name));
   const apps = demo.apps
     .filter(matches)
-    .slice(0, 5)
     .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
-  return [...sums, ...apps, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
-}, (item, showsInFinder) => say(item.says ?? (item.isApp ? fill(showsInFinder ? demo.shows : demo.opens, item.name) : fill(demo.searches, engine, item.name))));
+  return [...results, ...[...shortcuts, ...apps].slice(0, 5), web];
+}, (item, showsInFinder) => {
+  if (item.says) say(item.says);
+  else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : demo.opens, item.name));
+  else say(fill(demo.searches, engine, item.name));
+});
 
 function showTries() {
   $("tries").replaceChildren(...demo.tries.map((text) => {
@@ -438,6 +514,7 @@ function speak(language) {
   $("finder-input").value = demo.typed;
   recent = [];
   recentIndex = 0;
+  choosesSize = false;
   showQuick();
   showDisc();
   startShell();

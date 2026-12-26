@@ -19,6 +19,7 @@
     <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="M3.500 9.500h17"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1.200-1.200"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.500 17V7a2 2 0 0 1 2-2h3.700a2 2 0 0 1 1.500.7L12 7.200h6.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.500 4h7l4.500 4.500V19a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 5 19V5.500A1.500 1.500 0 0 1 6.500 4ZM13.500 4v4.500H18"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
@@ -56,7 +57,7 @@
     <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
     <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
     <div class="links">
-      <a class="get" href="downloads/Shortcut-Launcher-0.3.1.zip" download>
+      <a class="get" href="downloads/Shortcut-Launcher-0.4.0.zip" download>
         <span data-t="get">Download for Mac</span>
         <span class="dot"><svg><use href="#i-down"/></svg></span>
       </a>
@@ -86,21 +87,22 @@
 
 <section class="actions sun" id="actions">
   <div class="actions-copy">
-    <h2 data-t="actionsTitle">Each shortcut does one thing.</h2>
+    <h2 data-t="actionsTitle">You decide what the keys do.</h2>
     <p data-t="actionsText">Choose an action, press the combination you want, and the shortcut is ready. You can hold several modifiers together, such as ⌘⌥⌃P.</p>
-    <img class="shot" id="editor" src="images/editor-en.webp" width="920" height="1100" alt="The New shortcut window: a name, the seven actions, and the hotkey ⌘⌥M" loading="lazy">
+    <img class="shot" id="editor" src="images/editor-en.webp" width="920" height="1332" alt="The New shortcut window: the name Work, the eight actions, and an app, a website, and a folder to open together" loading="lazy">
   </div>
   <div class="actions-list">
     <ul class="big-rows">
-      <li><span class="chip"><svg><use href="#i-window"/></svg></span><div><h3 data-t="a1">Open an app</h3><p data-t="a1d">Starts it, or brings it to the front.</p></div><kbd>⌘ ⌥ M</kbd></li>
+      <li><span class="chip"><svg><use href="#i-window"/></svg></span><div><h3 data-t="a1">Open an app</h3><p data-t="a1d">Starts it, or brings it to the front. Press the keys again to hide it.</p></div><kbd>⌘ ⌥ M</kbd></li>
       <li><span class="chip"><svg><use href="#i-link"/></svg></span><div><h3 data-t="a2">Open a website</h3><p data-t="a2d">Opens an address in your default browser.</p></div><kbd>⌘ ⇧ D</kbd></li>
       <li><span class="chip"><svg><use href="#i-folder"/></svg></span><div><h3 data-t="a3">Open file/folder</h3><p data-t="a3d">Opens a file or a folder on your Mac.</p></div><kbd>⌘ ⌥ ⌃ P</kbd></li>
+      <li><span class="chip"><svg><use href="#i-grid"/></svg></span><div><h3 data-t="a8">Open several things</h3><p data-t="a8d">Opens apps, websites, files, and folders together.</p></div><kbd>⌘ ⌥ W</kbd></li>
       <li><span class="chip"><svg><use href="#i-globe"/></svg></span><div><h3 data-t="a4">Open browser</h3><p data-t="a4d">Opens your default browser.</p></div><kbd>⌘ ⌃ B</kbd></li>
-      <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of the files selected in the Finder.</p></div><kbd>⌘ F5</kbd></li>
+      <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of files, makes images smaller, or joins them in a PDF.</p></div><kbd>⌘ F5</kbd></li>
       <li><span class="chip"><svg><use href="#i-terminal"/></svg></span><div><h3><a href="#terminal" data-t="a6">Terminal command</a></h3><p data-t="a6d">Opens a small capsule to run commands.</p></div><kbd>⌘ ⌥ ⌃ T</kbd></li>
-      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps and files, calculates, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
+      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps, shortcuts, and files, calculates, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
     </ul>
-    <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, or from the menu bar icon.</p>
+    <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, from Magic search, or from the menu bar icon.</p>
   </div>
 </section>
 
@@ -120,6 +122,8 @@
     <p data-t="convertText">Select one or more files and press the hotkey. The menu shows only the formats that work for all of them.</p>
     <dl>
       <dt data-t="cImages">Images</dt><dd data-t="cImagesText">PNG, JPEG, TIFF, GIF, HEIC, and BMP. Rotated photos are straightened.</dd>
+      <dt data-t="cTools">Smaller images</dt><dd data-t="cToolsText">Choose Resize, then the longest side, from 2048 down to 160 pixels.</dd>
+      <dt data-t="cPDF">One PDF</dt><dd data-t="cPDFText">Select several images and join them: each one becomes a page.</dd>
       <dt data-t="cDocs">Documents</dt><dd data-t="cDocsText">Markdown to PDF, PDF to text, and between TXT, RTF, and HTML.</dd>
       <dt data-t="cMedia">Audio and video</dt><dd data-t="cMediaText">The formats macOS can convert by itself, such as WAV to M4A.</dd>
     </dl>
@@ -155,8 +159,8 @@
 
 <section class="search pink" id="search">
   <div class="search-copy">
-    <h2 data-t="searchTitle">Apps, files, sums, and the web.</h2>
-    <p data-t="searchText">Magic search finds apps, searches the web, and calculates, also with roots, percentages, and trigonometry. Start with ! to look only for files and folders, in your whole home folder: you turn them on in Settings. Hold ⌘ to show an app or a file in the Finder instead of opening it.</p>
+    <h2 data-t="searchTitle">One capsule finds, calculates, and converts.</h2>
+    <p data-t="searchText">Magic search finds your apps and shortcuts, searches the web, calculates, and converts units without a connection. Start with a keyword to search a website, such as yt for YouTube, and add your own in Settings. Start with ! to look only for files and folders, once you turn them on. Hold ⌘ to show an app or a file in the Finder.</p>
   </div>
   <div class="capsule finder">
     <div class="field">
@@ -180,7 +184,7 @@
   <ul>
     <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
     <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved.</li>
-    <li data-t="p3">A web search goes to the engine you chose, through your browser, only when you open that result.</li>
+    <li data-t="p3">A web search goes to the engine or website you chose, through your browser, only when you open that result.</li>
     <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, or finds the files in your folders.</li>
     <li data-t="p5">To look for updates, the app asks GitHub for the latest version. It sends nothing about you or your shortcuts, and you can turn this off.</li>
   </ul>
@@ -188,11 +192,11 @@
 
 <section class="download sky" id="download">
   <h2 data-t="downloadTitle">Put it on your Mac.</h2>
-  <a class="get giant" href="downloads/Shortcut-Launcher-0.3.1.zip" download>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.4.0.zip" download>
     <span data-t="get">Download for Mac</span>
     <span class="dot"><svg><use href="#i-down"/></svg></span>
   </a>
-  <p class="small" data-t="downloadMeta">Version 0.3.1, 0.7 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <p class="small" data-t="downloadMeta">Version 0.4.0, 0.8 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
   <div class="first">
     <div>
       <h3 data-t="firstTitle">The first time you open it</h3>
