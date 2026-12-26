@@ -24,6 +24,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
     <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4.500 19.500 1-4.200L15.800 5a2 2 0 0 1 2.900 0l.3.300a2 2 0 0 1 0 2.900L8.700 18.500l-4.200 1ZM13.800 7l3.200 3.200"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="15" rx="3"/><path d="M8.500 9.500h7M8.500 13.500h4.500"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15L6 16.500ZM10 20.500h4"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.500 4h7l4.500 4.500V19a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 5 19V5.500A1.500 1.500 0 0 1 6.500 4ZM13.500 4v4.500H18"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
@@ -61,7 +62,7 @@
     <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
     <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
     <div class="links">
-      <a class="get" href="downloads/Shortcut-Launcher-0.7.0.zip" download>
+      <a class="get" href="downloads/Shortcut-Launcher-0.8.0.zip" download>
         <span data-t="get">Download for Mac</span>
         <span class="dot"><svg><use href="#i-down"/></svg></span>
       </a>
@@ -104,7 +105,7 @@
       <li><span class="chip"><svg><use href="#i-globe"/></svg></span><div><h3 data-t="a4">Open browser</h3><p data-t="a4d">Opens your default browser.</p></div><kbd>⌘ ⌃ B</kbd></li>
       <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of files, makes images smaller, or joins them in a PDF.</p></div><kbd>⌘ F5</kbd></li>
       <li><span class="chip"><svg><use href="#i-terminal"/></svg></span><div><h3><a href="#terminal" data-t="a6">Terminal command</a></h3><p data-t="a6d">Opens a small capsule to run commands.</p></div><kbd>⌘ ⌥ ⌃ T</kbd></li>
-      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps, shortcuts, and files, calculates, starts timers, saves notes, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
+      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps, shortcuts, and files, calculates, starts timers, saves notes and reminders, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
     </ul>
     <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, from Magic search, or from the menu bar icon.</p>
   </div>
@@ -183,6 +184,16 @@
   </div>
 </section>
 
+<section class="looks sky" id="notes">
+  <div class="looks-copy">
+    <h2 data-t="notesTitle">Notes that remind you.</h2>
+    <p data-t="notesText">Save a note from the search capsule, then open it there: the capsule grows, and you write in Markdown while you see titles, lists, and boxes to tick.</p>
+    <p data-t="notesWhen">Write when, such as call Anna at 6pm or dentist on Monday at 10, and the app rings at that time.</p>
+    <p data-t="notesFiles">Each note is a Markdown file in a folder you choose, so your other apps can use it too.</p>
+  </div>
+  <img class="note" id="note" src="images/note-en.webp" width="1400" height="1040" alt="The capsule with the note Trip to Lisbon, and the one of a reminder that says call Anna" loading="lazy">
+</section>
+
 <section class="looks sun" id="looks">
   <div class="looks-copy">
     <h2 data-t="looksTitle">Dark or colorful, you choose.</h2>
@@ -200,7 +211,7 @@
   <h2 data-t="privacyTitle">Everything stays on your Mac.</h2>
   <ul>
     <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
-    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. Timers stay on your Mac until they ring. Notes are in one text file, on your Mac or where you choose.</li>
+    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. Timers and reminders stay on your Mac until they ring. Notes are Markdown files, on your Mac or in the folder you choose.</li>
     <li data-t="p3">A web search goes to the engine or website you chose, through your browser, only when you open that result.</li>
     <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, or finds the files in your folders.</li>
     <li data-t="p5">To look for updates, the app asks GitHub for the latest version. It sends nothing about you or your shortcuts, and you can turn this off.</li>
@@ -209,11 +220,11 @@
 
 <section class="download sky" id="download">
   <h2 data-t="downloadTitle">Put it on your Mac.</h2>
-  <a class="get giant" href="downloads/Shortcut-Launcher-0.7.0.zip" download>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.8.0.zip" download>
     <span data-t="get">Download for Mac</span>
     <span class="dot"><svg><use href="#i-down"/></svg></span>
   </a>
-  <p class="small" data-t="downloadMeta">Version 0.7.0, 0.9 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <p class="small" data-t="downloadMeta">Version 0.8.0, 1 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
   <div class="first">
     <div>
       <h3 data-t="firstTitle">The first time you open it</h3>

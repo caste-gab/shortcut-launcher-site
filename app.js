@@ -492,13 +492,31 @@ function readNote(text) {
   return /^["“”„«»]/.test(text) && text.match(/["“”„«»]/g).length % 2 ? text.slice(1).trim() : undefined;
 }
 
+/** The hour written in a note, as the next time the clock says it. The app also understands days and dates. */
+function readHour(text) {
+  const wait = text.match(/(?:^|\s)(?:tra|fra|in|en|dentro de)\s+(\d{1,3})\s*(?:min|mins|minut[oie]s?|minutos)(?=\s|$)/i);
+  if (wait) {
+    const date = new Date(Date.now() + wait[1] * 60000);
+    return { title: text.replace(wait[0], " ").trim(), hour: `${date.getHours()}:${two(date.getMinutes())}` };
+  }
+  const time = text.match(/(?:^|\s)(?:alle|at|a las)\s+(\d{1,2})(?::([0-5]\d))?(?:\s*([ap])m)?(?=\s|$)/i);
+  if (!time || time[1] > 23) return undefined;
+  const now = new Date().getHours() * 60 + new Date().getMinutes(), minute = Number(time[2] ?? 0);
+  let hour = Number(time[1]);
+  if (time[3]) hour = (hour % 12) + (time[3].toLowerCase() === "p" ? 12 : 0);
+  else if (hour < 12 && !time[1].startsWith("0") && (hour * 60 + minute <= now || hour < 6)) hour += hour * 60 + minute + 720 > now || hour < 6 ? 12 : 0;
+  return { title: text.replace(time[0], " ").replace(/\s+/g, " ").trim(), hour: `${hour}:${two(minute)}` };
+}
+
 function noteRows(text) {
   const words = plain(text).split(" ").filter(Boolean);
   const saved = notes.filter((note) => words.every((word) => plain(note.text).includes(word))).map((note) => ({
-    name: note.text, says: fill(demo.copies, note.text), mark: chip("note"),
+    name: note.text, saved: note.text, mark: chip(note.hour ? "bell" : "note"),
     end: element("span", { className: "left" }, removeButton(fill(demo.removeNote, note.text), () => { notes = notes.filter((other) => other !== note); })),
   }));
-  return text ? [{ name: text, note: text, mark: chip("pencil"), end: element("em", { textContent: demo.addNote }) }, ...saved] : saved;
+  const when = text && readHour(text);
+  const reminder = when ? [{ name: when.title || text, note: text, hour: when.hour, mark: chip("bell"), end: element("em", { textContent: `${when.hour} · ${demo.remind}` }) }] : [];
+  return text ? [...reminder, { name: text, note: text, mark: chip("pencil"), end: element("em", { textContent: demo.addNote }) }, ...saved] : saved;
 }
 
 setInterval(() => {
@@ -549,10 +567,12 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     $("finder-input").value = "timer";
     showFinder();
   } else if (item.note) {
-    notes = [{ text: item.note }, ...notes];
+    notes = [{ text: item.note, hour: item.hour }, ...notes];
+    if (item.hour) say(fill(demo.rings, item.hour));
     $("finder-input").value = '"';
     showFinder();
-  } else if (item.timer) return;
+  } else if (item.saved) say(fill(showsInFinder ? demo.copies : demo.opens, item.saved));
+  else if (item.timer) return;
   else if (item.says) say(item.says);
   else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : demo.opens, item.name));
   else say(fill(demo.searches, engine, item.name));
@@ -627,6 +647,8 @@ function speak(language) {
   }
   $("editor").src = `images/editor-${language}.webp`;
   $("editor").alt = texts.labels.editor;
+  $("note").src = `images/note-${language}.webp`;
+  $("note").alt = texts.labels.note;
   quickInput.placeholder = demo.quickHint;
   quickInput.setAttribute("aria-label", demo.quickHint.replace("…", ""));
   $("finder-input").value = demo.typed;

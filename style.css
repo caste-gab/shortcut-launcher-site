@@ -314,6 +314,8 @@ main > .looks > * { max-width: none; margin-inline: 0; }
 .looks-copy > p, .looks .picker { margin-top: 22px; }
 .looks .shot { width: min(100%, 760px); margin-top: 0; justify-self: end; border-radius: clamp(10px, 2vw, 26px); }
 
+.note { display: block; width: min(100%, 780px); height: auto; justify-self: end; }
+
 /* Privacy */
 
 .privacy h2 { font-size: clamp(2.1rem, 5.600vw, 5.250rem); line-height: 1.06; }
@@ -347,7 +349,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 @media (max-width: 1080px) {
   .actions, .convert, .terminal-body, .looks { grid-template-columns: minmax(0, 1fr); }
   .actions-copy { display: grid; }
-  .shot, .looks .shot { justify-self: center; }
+  .shot, .looks .shot, .note { justify-self: center; }
   .terminal-body { align-items: start; }
   .first { grid-template-columns: minmax(0, 1fr); }
 }
