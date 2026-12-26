@@ -297,17 +297,100 @@ $("shell-input").addEventListener("keydown", (event) => {
   event.target.value = recent[recentIndex] ?? "";
 });
 
-/* Search apps and web */
+/* Magic search */
+
+/** A small version of the calculator of the app. Undefined when the text is not a calculation. */
+function calculate(text) {
+  const tokens = plain(text).replace(/(\d),(\d)/g, "$1.$2").replace(/\bradice( quadrata)?( di)?\b|\braiz( cuadrada)?( de)?\b|\bsqrt\b/g, "√")
+    .replace(/%\s*(of|di|de)\b/g, "%*").match(/\d+(\.\d+)?|sin|cos|tan|pi|π|[-+*/^()√%×÷:!]|\S/g) ?? [];
+  let index = 0, operations = 0;
+  const take = (...marks) => (marks.includes(tokens[index]) ? tokens[index++] : undefined);
+  const fail = () => { throw new Error("not a calculation"); };
+  const sum = () => {
+    let total = product();
+    for (let sign; (sign = take("+", "-")); operations++) {
+      const start = index, next = product();
+      const amount = index - start === 2 && tokens[index - 1] === "%" ? total * next : next;
+      total += sign === "+" ? amount : -amount;
+    }
+    return total;
+  };
+  const product = () => {
+    let value = signed();
+    for (;;) {
+      if (take("*", "×")) value *= signed();
+      else if (take("/", "÷", ":")) value /= signed();
+      else if (["(", "√", "sin", "cos", "tan", "pi", "π"].includes(tokens[index])) value *= power();
+      else return value;
+      operations++;
+    }
+  };
+  const signed = () => (take("-") ? -signed() : power());
+  const power = () => {
+    const base = completed();
+    if (!take("^")) return base;
+    operations++;
+    return base ** signed();
+  };
+  const completed = () => {
+    let value = single();
+    for (let mark; (mark = take("%", "!")); operations++) {
+      if (mark === "%") value /= 100;
+      else if (Number.isInteger(value) && value >= 0 && value <= 170) value = Array.from({ length: value }, (_, i) => i + 1).reduce((a, b) => a * b, 1);
+      else fail();
+    }
+    return value;
+  };
+  const single = () => {
+    if (take("(")) {
+      const value = sum();
+      return take(")") ? value : fail();
+    }
+    if (take("pi", "π")) return Math.PI;
+    const name = take("√", "sin", "cos", "tan");
+    if (name) {
+      operations++;
+      const start = index, value = signed();
+      if (name === "√") return Math.sqrt(value);
+      const isInRadians = tokens.slice(start, index).some((token) => token === "pi" || token === "π");
+      return Number(Math[name](isInRadians ? value : (value * Math.PI) / 180).toFixed(12));
+    }
+    return /^\d/.test(tokens[index] ?? "") ? Number(tokens[index++]) : fail();
+  };
+  try {
+    const value = sum();
+    return index === tokens.length && operations && Number.isFinite(value) ? value : undefined;
+  } catch { return undefined; }
+}
+
+const written = (value) => value.toLocaleString(document.documentElement.lang, { maximumSignificantDigits: 12 });
 
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
   const wanted = plain(query);
+  const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
+  const result = calculate(query);
+  const sums = result === undefined ? []
+    : [{ name: written(result), says: fill(demo.copies, written(result)), mark: element("span", { className: "chip", textContent: "=" }), end: element("em", { textContent: demo.copy }) }];
+  const files = wanted.length < 2 ? [] : demo.documents.filter(([name]) => matches(name))
+    .map(([name, folder]) => ({ name, isApp: true, mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
   const apps = demo.apps
-    .filter((name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted)))
+    .filter(matches)
     .slice(0, 5)
     .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
-  return [...apps, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
-}, (item) => say(item.isApp ? fill(demo.opens, item.name) : fill(demo.searches, engine, item.name)));
+  return [...sums, ...apps, ...files, { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) }];
+}, (item) => say(item.says ?? (item.isApp ? fill(demo.opens, item.name) : fill(demo.searches, engine, item.name))));
+
+function showTries() {
+  $("tries").replaceChildren(...demo.tries.map((text) => {
+    const button = element("button", { type: "button", textContent: text });
+    button.addEventListener("click", () => {
+      $("finder-input").value = text;
+      showFinder();
+    });
+    return button;
+  }));
+}
 
 function showEngines() {
   $("engines").replaceChildren(...ENGINES.map((name) => {
@@ -354,6 +437,7 @@ function speak(language) {
   showQuick();
   showDisc();
   startShell();
+  showTries();
   showEngines();
   showFinder();
 }

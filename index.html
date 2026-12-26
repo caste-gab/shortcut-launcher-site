@@ -19,6 +19,7 @@
     <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="M3.500 9.500h17"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1.200 1.200M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1.200-1.200"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.500 17V7a2 2 0 0 1 2-2h3.700a2 2 0 0 1 1.500.7L12 7.200h6.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.500 4h7l4.500 4.500V19a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 5 19V5.500A1.500 1.500 0 0 1 6.500 4ZM13.500 4v4.500H18"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
     <symbol id="i-convert" viewBox="0 0 24 24"><path d="M5 11a7.200 7.200 0 0 1 13-3.200M19 13a7.200 7.200 0 0 1-13 3.200M18.600 4v4h-4M5.400 20v-4h4"/></symbol>
@@ -55,7 +56,7 @@
     <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
     <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
     <div class="links">
-      <a class="get" href="downloads/Shortcut-Launcher-0.2.0.zip" download>
+      <a class="get" href="downloads/Shortcut-Launcher-0.3.0.zip" download>
         <span data-t="get">Download for Mac</span>
         <span class="dot"><svg><use href="#i-down"/></svg></span>
       </a>
@@ -97,7 +98,7 @@
       <li><span class="chip"><svg><use href="#i-globe"/></svg></span><div><h3 data-t="a4">Open browser</h3><p data-t="a4d">Opens your default browser.</p></div><kbd>⌘ ⌃ B</kbd></li>
       <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of the files selected in the Finder.</p></div><kbd>⌘ F5</kbd></li>
       <li><span class="chip"><svg><use href="#i-terminal"/></svg></span><div><h3><a href="#terminal" data-t="a6">Terminal command</a></h3><p data-t="a6d">Opens a small capsule to run commands.</p></div><kbd>⌘ ⌥ ⌃ T</kbd></li>
-      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Search apps and web</a></h3><p data-t="a7d">Finds an app or searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
+      <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps and files, calculates, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
     </ul>
     <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, or from the menu bar icon.</p>
   </div>
@@ -154,8 +155,8 @@
 
 <section class="search pink" id="search">
   <div class="search-copy">
-    <h2 data-t="searchTitle">Apps first, then the web.</h2>
-    <p data-t="searchText">Type a few letters. Up to five matching apps appear, followed by a web search. Apps are found in every language you use on your Mac, and system apps such as the Finder are included.</p>
+    <h2 data-t="searchTitle">Apps, files, sums, and the web.</h2>
+    <p data-t="searchText">Magic search finds apps, files, and folders as you type. Write a calculation and you see its result, also with roots, percentages, and trigonometry. The web search is always there, as the last result. You turn files on in Settings.</p>
   </div>
   <div class="capsule finder">
     <div class="field">
@@ -163,6 +164,10 @@
       <input id="finder-input" type="text" role="combobox" aria-expanded="true" aria-controls="finder-list" aria-autocomplete="list" aria-label="Search apps or the web" data-label="finder" autocomplete="off" autocapitalize="off" spellcheck="false">
     </div>
     <ul class="rows" id="finder-list" role="listbox" aria-label="Results" data-label="results"></ul>
+  </div>
+  <div class="tries picker">
+    <p id="tries-label" data-t="tries">Try</p>
+    <div id="tries" role="group" aria-labelledby="tries-label"></div>
   </div>
   <div class="engines picker">
     <p id="engines-label" data-t="engine">Search engine</p>
@@ -174,20 +179,20 @@
   <h2 data-t="privacyTitle">Everything stays on your Mac.</h2>
   <ul>
     <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
-    <li data-t="p2">Searches, the list of apps, and Terminal commands are not saved.</li>
+    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved.</li>
     <li data-t="p3">A web search goes to the engine you chose, through your browser, only when you open that result.</li>
-    <li data-t="p4">The first conversion asks for permission to read the selection in the Finder.</li>
+    <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, or finds the files in your folders.</li>
     <li data-t="p5">To look for updates, the app asks GitHub for the latest version. It sends nothing about you or your shortcuts, and you can turn this off.</li>
   </ul>
 </section>
 
 <section class="download sky" id="download">
   <h2 data-t="downloadTitle">Put it on your Mac.</h2>
-  <a class="get giant" href="downloads/Shortcut-Launcher-0.2.0.zip" download>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.3.0.zip" download>
     <span data-t="get">Download for Mac</span>
     <span class="dot"><svg><use href="#i-down"/></svg></span>
   </a>
-  <p class="small" data-t="downloadMeta">Version 0.2.0, 0.6 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <p class="small" data-t="downloadMeta">Version 0.3.0, 0.7 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
   <div class="first">
     <div>
       <h3 data-t="firstTitle">The first time you open it</h3>
