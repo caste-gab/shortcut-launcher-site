@@ -1,10 +1,10 @@
-/* Languages, the shortcut that opens the quick search, and the demo capsules.
+/* Languages, the shortcut that opens the quick search, the conversion ring, and the Terminal.
+   Magic search is in magic.js, and the windows of the app in window.js.
    Nothing is sent anywhere: the only thing kept is the chosen language, in this browser. */
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const ENGINES = ["Google", "DuckDuckGo", "Bing", "Ecosia", "Brave Search", "Qwant"];
 const KEYS = ["⌘ ⌥ M", "⌘ ⇧ D", "⌘ ⌥ ⌃ P", "⌘ ⌥ F", "⌘ F5", "⌘ ⌥ ⌃ T"];
-const ICONS = ["window", "link", "folder", "search", "convert", "terminal"];
 const FORMATS = [["BMP", "GIF", "HEIC", "JPEG", "TIFF"], ["HTML", "TXT"], ["PDF"]];
 /** The sizes offered for the sample image, by their longest side in pixels. */
 const SIZES = [1280, 640, 320];
@@ -12,6 +12,9 @@ const SITES = { yt: "YouTube", wiki: "Wikipedia", maps: "Google Maps" };
 
 let demo = TEXTS.en.demo;
 let engine = ENGINES[0];
+/** A finger would also bring up the keyboard of the phone. */
+let isTouch = matchMedia("(pointer: coarse)").matches;
+addEventListener("pointerdown", (event) => { isTouch = event.pointerType === "touch"; }, true);
 
 function element(tag, properties = {}, ...children) {
   const node = Object.assign(document.createElement(tag), properties);
@@ -57,14 +60,13 @@ function searchList(input, list, items, open) {
   function show() {
     current = items(input.value.trim());
     list.replaceChildren(...current.map((item, index) => {
-      const row = element("li", { id: `${list.id}-${index}` }, item.mark, element("span", { textContent: item.name }), item.end);
+      const row = element("li", { id: `${list.id}-${index}` }, item.mark, element("span", { className: "words" }, element("b", { textContent: item.name })), item.end);
       row.setAttribute("role", "option");
       row.addEventListener("pointermove", () => { if (selected !== index) select(index); });
       row.addEventListener("click", (event) => open(item, event.metaKey));
       return row;
     }));
-    const nothing = list.id === "quick-list" ? demo.none : readNote(input.value.trim()) === "" ? demo.writeNote : input.value.trim().length > 1 && demo.noFiles;
-    if (!current.length && nothing) list.append(element("li", { className: "none", textContent: nothing }));
+    if (!current.length) list.append(element("li", { className: "none", textContent: demo.none }));
     select(0);
   }
 
@@ -93,15 +95,13 @@ let introduction = [];
 const chip = (name) => element("span", { className: "chip" }, icon(name));
 
 const showQuick = searchList(quickInput, $("quick-list"), (query) =>
-  demo.rows
-    .map((name, index) => ({ name, index, mark: chip(ICONS[index]), end: element("kbd", { textContent: KEYS[index] }) }))
-    .filter(({ name }) => plain(name).includes(plain(query))),
-(item) => {
-  const section = { 3: "search", 4: "convert", 5: "terminal" }[item.index];
-  if (section || quick.classList.contains("at-pointer")) closeQuick();
-  if (!section) return say(fill(demo.opens, item.name));
-  $(section).scrollIntoView();
-  if (section !== "convert") $(section === "search" ? "finder-input" : "shell-input").focus({ preventScroll: true });
+  shortcuts
+    .filter(({ name }) => plain(name).includes(plain(query)))
+    .slice(0, 6)
+    .map((shortcut) => ({ name: shortcut.name, shortcut, mark: badge(ACTIONS[shortcut.kind].icon, ACTIONS[shortcut.kind].color), end: element("kbd", { textContent: shortcut.keys }) })),
+({ shortcut }) => {
+  if (["search", "convert", "terminal", "music"].includes(shortcut.kind) || quick.classList.contains("at-pointer")) closeQuick();
+  runShortcut(shortcut);
 });
 
 function press(count) {
@@ -141,7 +141,7 @@ function closeQuick() {
 
 $("keys").addEventListener("click", (event) => {
   // A tap would also bring up the phone's keyboard, over the capsule.
-  openQuick(null, event.pointerType !== "touch");
+  openQuick(null, event.pointerType !== "touch" && !isTouch);
 });
 
 document.addEventListener("pointermove", (event) => {
@@ -153,7 +153,10 @@ document.addEventListener("pointerdown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (isRecording) return;
   const command = event.metaKey || event.ctrlKey;
+  // While ⌘ is held, the rows say what it changes.
+  document.documentElement.toggleAttribute("data-command", command && !event.altKey);
   if (command) {
     keys[0].classList.add("down");
     keys[1].classList.toggle("down", event.shiftKey);
@@ -168,11 +171,15 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("keyup", (event) => {
   const command = event.metaKey || event.ctrlKey;
+  document.documentElement.toggleAttribute("data-command", command && !event.altKey && !["Meta", "Control"].includes(event.key));
   keys[2].classList.remove("down");
   keys[1].classList.toggle("down", command && event.shiftKey);
   keys[0].classList.toggle("down", command);
 });
-addEventListener("blur", () => press(0));
+addEventListener("blur", () => {
+  press(0);
+  document.documentElement.removeAttribute("data-command");
+});
 
 /* Conversion ring */
 
@@ -333,7 +340,7 @@ $("shell-input").addEventListener("keydown", (event) => {
   event.target.value = recent[recentIndex] ?? "";
 });
 
-/* Magic search */
+/* What magic search understands */
 
 /** A small version of the calculator of the app. Undefined when the text is not a calculation. */
 function calculate(text) {
@@ -426,14 +433,6 @@ function convertUnits(text) {
   return undefined;
 }
 
-/** Timers that really count, as in the app, until the page closes. */
-let timers = [];
-const secondsLeft = (timer) => Math.max(0, Math.ceil((timer.end - Date.now()) / 1000));
-const two = (value) => String(value).padStart(2, "0");
-const clock = (seconds) => (seconds >= 3600 ? `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}` : Math.floor(seconds / 60)) + `:${two(seconds % 60)}`;
-const lasting = (seconds) => [[Math.floor(seconds / 3600), "h"], [Math.floor(seconds / 60) % 60, "min"], [seconds % 60, "s"]]
-  .filter(([amount]) => amount).map((part) => part.join(" ")).join(" ");
-
 /** "timer 10 min pasta" becomes 600 seconds and a name. Undefined when the text is not about timers. */
 function readTimer(text) {
   const [, rest] = text.match(/^(?:timer|temporizador)(?:\s+(.*))?$/i) ?? [undefined, null];
@@ -456,37 +455,6 @@ function readTimer(text) {
   return { seconds: seconds <= 360000 ? seconds : 0, name: name.trim().replace(/\s+/g, " ") };
 }
 
-/** The ✕ of a row, which leaves the cursor where the visitor is writing. */
-function removeButton(label, act) {
-  const remove = element("button", { type: "button", className: "remove" }, icon("close"));
-  remove.setAttribute("aria-label", label);
-  remove.addEventListener("click", (event) => {
-    event.stopPropagation();
-    act();
-    showFinder();
-    $("finder-input").focus({ preventScroll: true });
-  });
-  return remove;
-}
-
-function timerRows({ seconds, name }) {
-  const start = (length) => ({
-    name: [lasting(length), name].filter(Boolean).join(" · "), starts: { seconds: length, name },
-    mark: chip("timer"), end: element("em", { textContent: demo.startTimer }),
-  });
-  const running = timers.map((timer) => {
-    const title = timer.name || demo.timer;
-    const remove = removeButton(fill(demo.removeTimer, title), () => { timers = timers.filter((other) => other !== timer); });
-    const left = element("b", { textContent: clock(secondsLeft(timer)) });
-    timer.node = left;
-    return { name: title, timer, mark: chip("timer"), end: element("span", { className: "left" }, left, remove) };
-  });
-  return seconds ? [start(seconds), ...running] : [...running, ...[300, 600, 1500].map(start)];
-}
-
-/** Notes that last until the page closes. The app keeps them in a text file. */
-let notes = [];
-
 /** What follows an open quotation mark. Undefined when the marks are closed: that is a search for the exact words. */
 function readNote(text) {
   return /^["“”„«»]/.test(text) && text.match(/["“”„«»]/g).length % 2 ? text.slice(1).trim() : undefined;
@@ -497,7 +465,7 @@ function readHour(text) {
   const wait = text.match(/(?:^|\s)(?:tra|fra|in|en|dentro de)\s+(\d{1,3})\s*(?:min|mins|minut[oie]s?|minutos)(?=\s|$)/i);
   if (wait) {
     const date = new Date(Date.now() + wait[1] * 60000);
-    return { title: text.replace(wait[0], " ").trim(), hour: `${date.getHours()}:${two(date.getMinutes())}` };
+    return { title: text.replace(wait[0], " ").trim(), hour: `${date.getHours()}:${two(date.getMinutes())}`, date };
   }
   const time = text.match(/(?:^|\s)(?:alle|at|a las)\s+(\d{1,2})(?::([0-5]\d))?(?:\s*([ap])m)?(?=\s|$)/i);
   if (!time || time[1] > 23) return undefined;
@@ -505,107 +473,17 @@ function readHour(text) {
   let hour = Number(time[1]);
   if (time[3]) hour = (hour % 12) + (time[3].toLowerCase() === "p" ? 12 : 0);
   else if (hour < 12 && !time[1].startsWith("0") && (hour * 60 + minute <= now || hour < 6)) hour += hour * 60 + minute + 720 > now || hour < 6 ? 12 : 0;
-  return { title: text.replace(time[0], " ").replace(/\s+/g, " ").trim(), hour: `${hour}:${two(minute)}` };
+  const date = new Date();
+  date.setHours(hour, minute, 0, 0);
+  if (date <= new Date()) date.setDate(date.getDate() + 1);
+  return { title: text.replace(time[0], " ").replace(/\s+/g, " ").trim(), hour: `${hour}:${two(minute)}`, date };
 }
 
-function noteRows(text) {
-  const words = plain(text).split(" ").filter(Boolean);
-  const saved = notes.filter((note) => words.every((word) => plain(note.text).includes(word))).map((note) => ({
-    name: note.text, saved: note.text, mark: chip(note.hour ? "bell" : "note"),
-    end: element("span", { className: "left" }, removeButton(fill(demo.removeNote, note.text), () => { notes = notes.filter((other) => other !== note); })),
-  }));
-  const when = text && readHour(text);
-  const reminder = when ? [{ name: when.title || text, note: text, hour: when.hour, mark: chip("bell"), end: element("em", { textContent: `${when.hour} · ${demo.remind}` }) }] : [];
-  return text ? [...reminder, { name: text, note: text, mark: chip("pencil"), end: element("em", { textContent: demo.addNote }) }, ...saved] : saved;
-}
-
-setInterval(() => {
-  const ended = timers.filter((timer) => timer.end <= Date.now());
-  for (const timer of timers) if (timer.node) timer.node.textContent = clock(secondsLeft(timer));
-  if (!ended.length) return;
-  timers = timers.filter((timer) => !ended.includes(timer));
-  say(ended.map((timer) => fill(demo.timeUp, timer.name || demo.timer)).join(" · "));
-  if (readTimer($("finder-input").value.trim())) showFinder();
-}, 250);
-
-/** Whether the song of the demo is playing. */
-let isPlaying = true;
-
-const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
-  if (!query) return [];
-  // The guide of the app: each row writes its example in the field.
-  if (query === "?") {
-    return demo.guide.map(([sign, example, detail]) => ({
-      name: example, writes: example, end: element("em", { className: "what", textContent: detail }),
-      mark: sign === "=" ? element("span", { className: "chip", textContent: "=" }) : chip(sign),
-    }));
-  }
-  const note = readNote(query);
-  if (note !== undefined) return noteRows(note);
-  if (query.startsWith("!")) {
-    const words = plain(query.slice(1)).split(" ").filter(Boolean);
-    return !words.length ? [] : demo.documents.filter(([name]) => words.every((word) => plain(name).includes(word)))
-      .map(([name, folder]) => ({ name, isApp: true, isFile: name.includes("."), mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
-  }
-  const web = { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) };
-  const [word, ...rest] = query.split(/\s+/);
-  const site = SITES[plain(word)];
-  if (Object.hasOwn(SITES, plain(word)) && rest.length) {
-    const wanted = rest.join(" ");
-    return [{ name: wanted, says: fill(demo.searches, site, wanted), mark: chip("search"), end: element("em", { textContent: fill(demo.engine, site) }) }, web];
-  }
-  const timer = readTimer(query);
-  if (timer) return [...timerRows(timer), web];
-  const wanted = plain(query);
-  // As in the app, Return pauses what is playing, or plays it again.
-  const music = !["music", "musica"].includes(wanted) ? [] : [{
-    name: demo.song, isMusic: true, mark: chip("music"), end: element("em", { textContent: isPlaying ? demo.pause : demo.play }),
-  }];
-  const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
-  const sum = calculate(query);
-  const result = sum === undefined ? convertUnits(query) : written(sum);
-  const results = result === undefined ? []
-    // The app copies the number alone, ready for a spreadsheet.
-    : [{ name: result, says: fill(demo.copies, result.split(" ")[0]), mark: element("span", { className: "chip", textContent: "=" }), end: element("em", { textContent: demo.copy }) }];
-  // Magic search does not offer itself, nor a shortcut that only opens an app of the list.
-  const shortcuts = demo.rows
-    .map((name, index) => ({ name, index, mark: chip(ICONS[index]), end: element("kbd", { textContent: KEYS[index] }) }))
-    .filter(({ name, index }) => index !== 0 && index !== 3 && matches(name));
-  const apps = demo.apps
-    .filter(matches)
-    .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
-  return [...music, ...results, ...[...shortcuts, ...apps].slice(0, 5), web];
-}, (item, showsInFinder) => {
-  if (item.starts) {
-    timers = [...timers, { name: item.starts.name, end: Date.now() + item.starts.seconds * 1000 }].sort((a, b) => a.end - b.end);
-    $("finder-input").value = "timer";
-    showFinder();
-  } else if (item.note) {
-    notes = [{ text: item.note, hour: item.hour }, ...notes];
-    if (item.hour) say(fill(demo.rings, item.hour));
-    $("finder-input").value = '"';
-    showFinder();
-  } else if (item.writes) {
-    $("finder-input").value = item.writes;
-    showFinder();
-    $("finder-input").focus({ preventScroll: true });
-  } else if (item.isMusic) {
-    isPlaying = !isPlaying;
-    showFinder();
-  } else if (item.saved) say(fill(showsInFinder ? demo.copies : demo.opens, item.saved));
-  else if (item.timer) return;
-  else if (item.says) say(item.says);
-  else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : item.isFile ? demo.previews : demo.opens, item.name));
-  else say(fill(demo.searches, engine, item.name));
-});
-
-function showTries() {
-  $("tries").replaceChildren(...demo.tries.map((text) => {
+/** Buttons that write something in a capsule. */
+function showTries(place, texts, capsule) {
+  $(place).replaceChildren(...texts.map((text) => {
     const button = element("button", { type: "button", textContent: text });
-    button.addEventListener("click", () => {
-      $("finder-input").value = text;
-      showFinder();
-    });
+    button.addEventListener("click", () => { capsule().back(); capsule().write(text); });
     return button;
   }));
 }
@@ -618,32 +496,10 @@ function showEngines() {
       engine = name;
       showEngines();
       $("engines").children[ENGINES.indexOf(name)].focus({ preventScroll: true });
-      showFinder();
+      refresh();
     });
     return button;
   }));
-  $("finder-input").placeholder = fill(demo.finderHint, engine);
-}
-
-/* Looks: the same window with the colors of the app's settings */
-
-const LOOKS = ["dark", "icons", "windows"];
-let look = LOOKS[0];
-
-function showLooks() {
-  $("look-choices").replaceChildren(...LOOKS.map((name, index) => {
-    const button = element("button", { type: "button", textContent: demo.looks[index] });
-    button.setAttribute("aria-pressed", String(name === look));
-    button.addEventListener("click", () => {
-      look = name;
-      showLooks();
-      $("look-choices").children[index].focus({ preventScroll: true });
-    });
-    return button;
-  }));
-  const language = document.documentElement.lang;
-  $("look").src = `images/looks-${look}-${language}.webp`;
-  $("look").alt = fill(TEXTS[language].labels.look, demo.looks[LOOKS.indexOf(look)]);
 }
 
 /* Languages: the page starts in the visitor's, like the app */
@@ -666,24 +522,25 @@ function speak(language) {
   for (const node of document.querySelectorAll("[data-lang]")) {
     node.setAttribute("aria-pressed", String(node.dataset.lang === language));
   }
-  $("editor").src = `images/editor-${language}.webp`;
-  $("editor").alt = texts.labels.editor;
-  $("note").src = `images/note-${language}.webp`;
-  $("note").alt = texts.labels.note;
   quickInput.placeholder = demo.quickHint;
   quickInput.setAttribute("aria-label", demo.quickHint.replace("…", ""));
-  $("finder-input").value = demo.typed;
-  notes = demo.notes.map((text) => ({ text }));
+  shortcuts = startingShortcuts();
+  documents = demo.documents.map(([name, folder, kind]) => ({ name, folder, kind, text: kind === "pdf" ? demo.recipe : undefined }));
+  notes = demo.notes.map((text) => ({ id: newId(), text, date: readHour(text.split("\n")[0])?.date }));
+  removedNotes = [];
+  timers = [];
+  ringing = [];
   recent = [];
   recentIndex = 0;
   choosesSize = false;
   showQuick();
   showDisc();
   startShell();
-  showTries();
+  showTries("tries", demo.tries, () => finder);
+  showTries("note-tries", demo.noteTries, () => noteCapsule);
   showEngines();
-  showFinder();
-  showLooks();
+  showRinging();
+  for (const part of [...capsules, ...appWindows]) part.reset();
 }
 
 function remembered() {
@@ -697,18 +554,21 @@ for (const button of document.querySelectorAll("[data-lang]")) {
   });
 }
 
-speak([new URLSearchParams(location.search).get("lang"), remembered(), ...navigator.languages.map((tag) => tag.slice(0, 2)), "en"]
-  .find((language) => Object.hasOwn(TEXTS, language ?? "")));
+/** Called by window.js, when every part is there. */
+function start() {
+  speak([new URLSearchParams(location.search).get("lang"), remembered(), ...navigator.languages.map((tag) => tag.slice(0, 2)), "en"]
+    .find((language) => Object.hasOwn(TEXTS, language ?? "")));
 
-/* The page opens by pressing its own shortcut once */
+  /* The page opens by pressing its own shortcut once */
 
-if (!calm.matches) {
-  quick.classList.add("closed");
-  introduction = [
-    setTimeout(() => press(1), 700),
-    setTimeout(() => press(2), 900),
-    setTimeout(() => press(3), 1120),
-    setTimeout(() => openQuick(null, false), 1240),
-  ];
-  setTimeout(() => press(0), 1560);
+  if (!calm.matches) {
+    quick.classList.add("closed");
+    introduction = [
+      setTimeout(() => press(1), 700),
+      setTimeout(() => press(2), 900),
+      setTimeout(() => press(3), 1120),
+      setTimeout(() => openQuick(null, false), 1240),
+    ];
+    setTimeout(() => press(0), 1560);
+  }
 }
