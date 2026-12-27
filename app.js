@@ -530,12 +530,19 @@ setInterval(() => {
 
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
+  // The guide of the app: each row writes its example in the field.
+  if (query === "?") {
+    return demo.guide.map(([sign, example, detail]) => ({
+      name: example, writes: example, end: element("em", { className: "what", textContent: detail }),
+      mark: sign === "=" ? element("span", { className: "chip", textContent: "=" }) : chip(sign),
+    }));
+  }
   const note = readNote(query);
   if (note !== undefined) return noteRows(note);
   if (query.startsWith("!")) {
     const words = plain(query.slice(1)).split(" ").filter(Boolean);
     return !words.length ? [] : demo.documents.filter(([name]) => words.every((word) => plain(name).includes(word)))
-      .map(([name, folder]) => ({ name, isApp: true, mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
+      .map(([name, folder]) => ({ name, isApp: true, isFile: name.includes("."), mark: chip(name.includes(".") ? "file" : "folder"), end: element("em", { textContent: folder }) }));
   }
   const web = { name: query, mark: chip("globe"), end: element("em", { textContent: fill(demo.engine, engine) }) };
   const [word, ...rest] = query.split(/\s+/);
@@ -571,10 +578,14 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     if (item.hour) say(fill(demo.rings, item.hour));
     $("finder-input").value = '"';
     showFinder();
+  } else if (item.writes) {
+    $("finder-input").value = item.writes;
+    showFinder();
+    $("finder-input").focus({ preventScroll: true });
   } else if (item.saved) say(fill(showsInFinder ? demo.copies : demo.opens, item.saved));
   else if (item.timer) return;
   else if (item.says) say(item.says);
-  else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : demo.opens, item.name));
+  else if (item.isApp || item.index) say(fill(showsInFinder && item.isApp ? demo.shows : item.isFile ? demo.previews : demo.opens, item.name));
   else say(fill(demo.searches, engine, item.name));
 });
 
