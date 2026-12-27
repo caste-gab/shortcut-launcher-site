@@ -10,6 +10,11 @@ let timers = [];
 /** What rings now: timers and reminders. */
 let ringing = [];
 let documents = [];
+/** The apps that are open, with the one in front first. */
+let openApps = [];
+/** How many times each app and shortcut was opened from here: the app counts them on the Mac. */
+let uses = {};
+let isMacDark = false;
 const music = { index: 0, isPlaying: true, position: 83, time: Date.now() };
 const capsules = [];
 
@@ -220,9 +225,11 @@ function magicCapsule(stage, { id, label, start = "", opensNote = false }) {
   stage.append(capsule);
 
   let rows = [], selected = 0, opened = null, saving;
+  /** When the Trash asked whether to go on. Zero while it does not ask. */
+  let askedAt = 0;
   const query = () => input.value.trim();
   const focus = () => { if (!isTouch) input.focus({ preventScroll: true }); };
-  const write = (text) => { input.value = text; selected = 0; rows = []; show(); focus(); };
+  const write = (text) => { input.value = text; selected = 0; askedAt = 0; rows = []; show(); focus(); };
 
   function size(width, height) {
     capsule.style.setProperty("--w", width);
@@ -280,10 +287,46 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
   }
   /* What it finds */
 
+  const tile = (name) => element("span", { className: "tile", textContent: name[0] });
+  const matches = (name, wanted) => plain(name).startsWith(wanted) || plain(name).split(" ").some((part) => part.startsWith(wanted));
+  const count = (key) => { uses[key] = (uses[key] ?? 0) + 1; };
+
   const appRow = (name) => ({
-    key: `app-${name}`, name, mark: element("span", { className: "tile", textContent: name[0] }), end: kinds(demo.app, demo.ui.inFinder),
-    open: (isCommand) => say(fill(isCommand ? demo.shows : demo.opens, name)),
+    key: `app-${name}`, name, mark: tile(name), end: kinds(demo.app, demo.ui.inFinder),
+    open: (isCommand) => {
+      say(fill(isCommand ? demo.shows : demo.opens, name));
+      if (isCommand) return;
+      count(`app-${name}`);
+      openApps = [name, ...openApps.filter((other) => other !== name)];
+    },
   });
+
+  /** The open apps to quit, or what the Mac says and does. */
+  function macRows({ kind, name: wanted }) {
+    if (kind === "quit") {
+      return openApps.filter((name) => !wanted || matches(name, wanted)).map((name) => ({
+        key: `quit-${name}`, name, mark: tile(name), end: kindOf(demo.ui.quitApp),
+        open: () => { openApps = openApps.filter((other) => other !== name); say(fill(demo.ui.quits, name)); refresh(); },
+      }));
+    }
+    const status = (key, sign, detail, end, message) => ({ key, name: demo.ui.mac[key], detail, mark: badge(sign, "sky"), end: kindOf(end), open: () => say(message) });
+    const command = (key, sign, act = () => {}) => ({ key, name: demo.ui.mac[key], mark: badge(sign, "sky"), open: () => { act(); say(demo.ui.did[key]); refresh(); } });
+    const theme = (isDark) => command(isDark ? "dark" : "light", "theme", () => { isMacDark = isDark; });
+    // What cannot be undone asks first, and a double click is not an answer.
+    const trash = !askedAt ? { ...command("trash", "trash"), open: () => { askedAt = Date.now(); show(); } } : {
+      key: "trash", name: demo.ui.mac.ask, mark: warning(), end: kindOf(demo.ui.confirms),
+      open: () => { if (Date.now() - askedAt > 600) { askedAt = 0; say(demo.ui.did.trash); show(); } },
+    };
+    const all = {
+      battery: status("battery", "battery", demo.ui.mac.left, demo.ui.settings, demo.ui.did.battery),
+      disk: status("disk", "disk", demo.ui.mac.total, demo.ui.settings, demo.ui.did.disk),
+      ip: status("ip", "globe", demo.ui.mac.network, demo.ui.copy, fill(demo.copies, demo.ui.mac.ip)),
+      lock: command("lock", "lock"), sleep: command("sleep", "moon"), dark: theme(true), light: theme(false), trash,
+    };
+    if (kind !== "mac") return [all[kind]];
+    delete all[isMacDark ? "dark" : "light"];
+    return Object.values(all);
+  }
 
   function results(text) {
     if (!text) return [];
@@ -312,20 +355,26 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
     const timer = readTimer(text) ?? readAwake(text);
     if (timer) return [...timerRows(timer), web];
     const wanted = plain(text);
-    const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((part) => part.startsWith(wanted));
     const sum = calculate(text), answer = sum === undefined ? convertUnits(text) : written(sum);
     const answers = answer === undefined ? [] : [{
       // The app copies the number alone, ready for a spreadsheet.
       key: "answer", name: answer, mark: equals(), end: kindOf(demo.copy), open: () => say(fill(demo.copies, answer.split(" ")[0])),
     }];
     // Magic search does not offer itself, nor a shortcut that only opens an app of the list.
-    const found = shortcuts.filter(({ name, kind, target }) => kind !== "search" && !(kind === "app" && demo.apps.includes(target)) && matches(name)).map((shortcut) => ({
-      key: `shortcut-${shortcut.id}`, name: shortcut.name, mark: badge(ACTIONS[shortcut.kind].icon, ACTIONS[shortcut.kind].color), end: element("kbd", { textContent: shortcut.keys }), open: () => runShortcut(shortcut),
+    const found = shortcuts.filter(({ name, kind, target }) => kind !== "search" && !(kind === "app" && demo.apps.includes(target)) && matches(name, wanted)).map((shortcut) => ({
+      key: `shortcut-${shortcut.id}`, name: shortcut.name, mark: badge(ACTIONS[shortcut.kind].icon, ACTIONS[shortcut.kind].color), end: element("kbd", { textContent: shortcut.keys }), open: () => { count(`shortcut-${shortcut.id}`); runShortcut(shortcut); },
     }));
-    return [...(isMusic(text) ? [musicRow()] : []), ...answers, ...[...found, ...demo.apps.filter(matches).map(appRow)].slice(0, 5), web];
+    // The whole name first, then what is opened more.
+    const order = (row) => (plain(row.name) === wanted ? Infinity : uses[row.key] ?? 0);
+    const launchable = [...found, ...demo.apps.filter((name) => matches(name, wanted)).map(appRow)].sort((a, b) => order(b) - order(a) || 0).slice(0, 5);
+    const asked = readMac(text);
+    if (asked) return asked.kind === "mac" ? [...launchable, ...macRows(asked), web] : [...macRows(asked), ...launchable, web];
+    const address = !isAddress(text) ? [] : [{ key: "address", name: text, mark: badge("link", "sky"), end: kindOf(demo.ui.openSite), open: () => say(fill(demo.opens, text)) }];
+    return [...(isMusic(text) ? [musicRow()] : []), ...answers, ...launchable, ...address, web];
   }
 
-  const equals = () => { const node = element("span", { className: "chip", textContent: "=" }); node.dataset.color = "sun"; return node; };
+  const sign = (text, color) => { const node = element("span", { className: "chip", textContent: text }); node.dataset.color = color; return node; };
+  const equals = () => sign("=", "sun"), warning = () => sign("!", "coral");
 
   function timerRows({ seconds, name, isAwake }) {
     const begin = (length) => ({
@@ -483,15 +532,19 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
       return;
     }
     if (event.target !== input || !rows.length) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") act(() => select((selected + (event.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length));
-    else if (event.key === "Enter") act(() => row.open(isCommand));
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      act(() => {
+        if (askedAt) { askedAt = 0; show(); }
+        select((selected + (event.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length);
+      });
+    } else if (event.key === "Enter") act(() => { if (!event.repeat || !askedAt) row.open(isCommand); });
     else if (event.key === "Backspace" && isCommand && row.remove) act(() => { row.remove(); refresh(); });
     else if (row.isMusic && (event.key === "ArrowLeft" || event.key === "ArrowRight") && !event.shiftKey && !event.altKey) {
       const step = event.key === "ArrowRight" ? 1 : -1;
       act(() => (isCommand ? moveSong(step * 10) : changeSong(step)));
     }
   });
-  input.addEventListener("input", () => { selected = 0; rows = []; show(); });
+  input.addEventListener("input", () => { selected = 0; askedAt = 0; rows = []; show(); });
 
   const own = {
     input, write, show, back,
@@ -499,6 +552,7 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
     reset() {
       if (opened) { opened = null; capsule.classList.remove("wide"); page.replaceChildren(); }
       input.value = start;
+      askedAt = 0;
       rows = [];
       show();
       if (opensNote) openNote(notes[0], false);

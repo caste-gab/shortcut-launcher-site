@@ -34,6 +34,45 @@ function showShortcuts() {
   appWindows.forEach((appWindow) => appWindow.show());
 }
 
+/* ⌘Z takes back a deleted shortcut, or a new order */
+
+/** The lists of before, from the oldest. */
+const steps = [];
+/** The name of the shortcut deleted a moment ago, which the window offers to put back. */
+let deleted = "";
+let deletedTimer;
+
+function changeShortcuts(next, name = "") {
+  steps.push(shortcuts);
+  shortcuts = next;
+  deleted = name;
+  clearTimeout(deletedTimer);
+  if (name) deletedTimer = setTimeout(() => { deleted = ""; showShortcuts(); }, 10000);
+  showShortcuts();
+}
+
+function undoStep() {
+  if (!steps.length) return;
+  shortcuts = steps.pop();
+  deleted = "";
+  clearTimeout(deletedTimer);
+  showShortcuts();
+}
+
+function forgetSteps() {
+  steps.length = 0;
+  deleted = "";
+  clearTimeout(deletedTimer);
+}
+
+document.addEventListener("keydown", (event) => {
+  const place = document.activeElement;
+  // A text has steps of its own.
+  if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.key.toLowerCase() !== "z" || !steps.length || isRecording || place.isContentEditable || place.value) return;
+  event.preventDefault();
+  undoStep();
+});
+
 /** What it opens, as written below its name. */
 function summary({ kind, target, items }) {
   if (kind === "group") return fill(demo.ui.sumGroup, items.join(", "));
@@ -112,10 +151,53 @@ function shortcutsWindow(root) {
       roundButton("gear", demo.ui.settings, () => $("looks").scrollIntoView()),
       roundButton("plus", demo.ui.newShortcut, () => edit(), "main"));
     const hadFocus = document.activeElement === input;
-    root.replaceChildren(titlebar(demo.ui.shortcutsTitle), bar, list);
+    root.replaceChildren(titlebar(demo.ui.shortcutsTitle), bar, list, ...(deleted ? [undoBar()] : []));
     root.dataset.color = "sky";
     if (hadFocus) input.focus({ preventScroll: true });
     showList();
+  }
+
+  function undoBar() {
+    const button = element("button", { type: "button", className: "soft", textContent: demo.ui.undo, title: "⌘Z" });
+    button.addEventListener("click", undoStep);
+    const node = element("div", { className: "window-row undo-bar" }, badge("trash", "coral"), labelled(fill(demo.ui.deleted, deleted)), button);
+    node.setAttribute("role", "status");
+    return node;
+  }
+
+  /** The row follows the pointer, and the others leave it room. A finger scrolls the page instead. */
+  function drag(event, row, found) {
+    if (event.pointerType === "touch" || event.button || query || deleting || event.target.closest(".round")) return;
+    const all = [...list.children], from = all.indexOf(row), step = all.length > 1 ? all[1].offsetTop - all[0].offsetTop : 0;
+    let to = from, distance = 0, isHeld = false;
+    const move = (next) => {
+      distance = Math.max(-from * step, Math.min((all.length - 1 - from) * step, next.clientY - event.clientY));
+      if (!isHeld && Math.abs(distance) < 5) return;
+      isHeld = true;
+      list.classList.add("dragging");
+      row.classList.add("held");
+      to = from + Math.round(distance / step);
+      all.forEach((other, index) => {
+        const shift = index === from ? distance : index > from && index <= to ? -step : index < from && index >= to ? step : 0;
+        other.style.transform = shift ? `translateY(${shift}px)` : "";
+      });
+    };
+    const end = (last) => {
+      for (const [type, act] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) document.removeEventListener(type, act);
+      if (!isHeld) return;
+      // Letting go is not a click on the shortcut.
+      const stop = (click) => { click.preventDefault(); click.stopPropagation(); };
+      list.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => list.removeEventListener("click", stop, { capture: true }));
+      list.classList.remove("dragging");
+      if (last.type === "pointercancel" || to === from) return showList();
+      const next = [...found], rest = distance - (to - from) * step;
+      next.splice(to, 0, ...next.splice(from, 1));
+      isByName = false;
+      changeShortcuts(next);
+      if (!isStill()) list.children[to].animate([{ transform: `translateY(${rest}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+    };
+    for (const [type, act] of [["pointermove", move], ["pointerup", end], ["pointercancel", end]]) document.addEventListener(type, act);
   }
 
   function showList() {
@@ -131,10 +213,11 @@ function shortcutsWindow(root) {
         return button;
       };
       const tools = deleting === shortcut
-        ? [soft(demo.ui.cancel, () => { deleting = null; showList(); }), soft(demo.ui.delete, () => { shortcuts = shortcuts.filter((other) => other !== shortcut); showShortcuts(); }, "main")]
+        ? [soft(demo.ui.cancel, () => { deleting = null; showList(); }), soft(demo.ui.delete, () => { deleting = null; changeShortcuts(shortcuts.filter((other) => other !== shortcut), shortcut.name); }, "main")]
         : [element("kbd", { textContent: shortcut.keys }), roundButton("pencil", `${demo.ui.edit}: ${shortcut.name}`, () => edit(shortcut.kind, shortcut)), roundButton("trash", `${demo.ui.delete}: ${shortcut.name}`, () => { deleting = shortcut; showList(); })];
       const row = element("li", { className: "window-row" }, run, ...tools);
       row.dataset.shortcut = shortcut.id;
+      row.addEventListener("pointerdown", (event) => drag(event, row, found));
       return row;
     }));
     if (!found.length) list.append(element("li", { className: "nothing", textContent: demo.none }));
@@ -146,6 +229,7 @@ function shortcutsWindow(root) {
       markActions(null);
       show();
       if (!saved) return;
+      forgetSteps();
       showShortcuts();
       list.querySelector(`[data-shortcut="${saved.id}"]`)?.classList.add("hit");
       if (!isTouch) say(fill(demo.ui.ready, saved.keys));

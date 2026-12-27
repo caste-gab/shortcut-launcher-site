@@ -463,6 +463,35 @@ function readAwake(text) {
   return /^(?:for|per|di|por|para|de)?$/.test(name) ? { seconds, name: "", isAwake: true } : undefined;
 }
 
+/** The words about the Mac itself, in the three languages of the app. */
+const MAC_WORDS = {
+  battery: ["battery", "batteria", "bateria"],
+  disk: ["disk", "disk space", "storage", "disco", "spazio disco", "espacio disco"],
+  ip: ["ip", "ip address", "indirizzo ip", "direccion ip"],
+  lock: ["lock", "lock screen", "blocca", "blocca schermo", "bloquear", "bloquear pantalla"],
+  sleep: ["sleep", "stop", "sospendi", "reposo", "suspender"],
+  dark: ["dark mode", "dark theme", "tema scuro", "modalita scura", "modo oscuro", "tema oscuro"],
+  light: ["light mode", "light theme", "tema chiaro", "modalita chiara", "modo claro", "tema claro"],
+  trash: ["empty trash", "svuota cestino", "vaciar papelera"],
+  mac: ["mac"],
+};
+
+/** "quit mail" asks to quit an app, and "lock" to lock the screen. Undefined with other words, which are an ordinary search. */
+function readMac(text) {
+  const [first, ...rest] = plain(text).split(/\s+/);
+  if (["quit", "close", "chiudi", "cierra", "cerrar"].includes(first)) return { kind: "quit", name: rest.join(" ") };
+  const phrase = [first, ...rest].filter((word) => !["il", "lo", "la", "el", "en", "the"].includes(word)).join(" ");
+  const [kind] = Object.entries(MAC_WORDS).find(([, phrases]) => phrases.includes(phrase)) ?? [];
+  return kind && { kind };
+}
+
+/** Whether this is a site, such as apple.com or localhost:3000. The app asks macOS, which knows every ending. */
+function isAddress(text) {
+  if (/^(?:localhost|[\w-]+\.local|\d{1,3}(?:\.\d{1,3}){3})(?::\d{1,5})?(?:[/?#]\S*)?$/i.test(text)) return true;
+  const [, scheme, ending] = text.match(/^(https?:\/\/)?(?:[\p{L}\d-]+\.)+(\p{L}{2,})(?::\d{1,5})?(?:[/?#]\S*)?$/iu) ?? [];
+  return Boolean(ending && (scheme || ["com", "org", "net", "edu", "gov", "info", "it", "es", "eu", "uk", "us", "fr", "de", "ch", "pt", "nl", "ai", "io", "co", "me", "tv"].includes(ending.toLowerCase())));
+}
+
 /** What follows an open quotation mark. Undefined when the marks are closed: that is a search for the exact words. */
 function readNote(text) {
   return /^["“”„«»]/.test(text) && text.match(/["“”„«»]/g).length % 2 ? text.slice(1).trim() : undefined;
@@ -538,6 +567,9 @@ function speak(language) {
   removedNotes = [];
   timers = [];
   ringing = [];
+  openApps = [...demo.openApps];
+  uses = {};
+  forgetSteps();
   recent = [];
   recentIndex = 0;
   choosesSize = false;

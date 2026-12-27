@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- The version keeps the page together with its files: browsers and GitHub remember the old ones for a while. -->
-<link rel="stylesheet" href="style.css?v=0.11.0">
+<link rel="stylesheet" href="style.css?v=0.12.0">
 </head>
 <body>
 
@@ -43,6 +43,12 @@
     <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6.500 4h7l4.500 4.500V19a1.500 1.500 0 0 1-1.500 1.500h-10A1.500 1.500 0 0 1 5 19V5.500A1.500 1.500 0 0 1 6.500 4ZM11.500 9.500v7M8.800 14l2.700 2.700 2.700-2.700"/></symbol>
     <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4c0 5 8 6 8 8s-8 3-8 8M16 4c0 5-8 6-8 8s8 3 8 8"/></symbol>
     <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8h11.500v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5ZM16.500 9.500H18a2.300 2.300 0 0 1 0 4.600h-1.700M4 20.500h14M8.500 5V3.500M12.500 5V3.500"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.500" y="10.500" width="13" height="9" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.500 14.200A8 8 0 0 1 9.800 4.500a8 8 0 1 0 9.700 9.700Z"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500"/><path fill="currentColor" d="M12 4.500a7.500 7.500 0 0 1 0 15Z"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7.500" width="15.500" height="9" rx="2.500"/><path d="M21.300 11v2"/><path stroke-width="4" stroke-linecap="butt" d="M5.800 12h6"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><path d="M4 14.500 6.600 7a2.200 2.200 0 0 1 2.100-1.500h6.600A2.200 2.200 0 0 1 17.400 7l2.600 7.500"/><rect x="4" y="13" width="16" height="6" rx="2.500"/><path d="M16 16h.5"/></symbol>
+    <symbol id="i-computer" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="11.500" rx="2.500"/><path d="M9 20h6M12 16.500V20"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.500v13l10.500-6.500Z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8.500 6.500v11M15.500 6.500v11"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M4 7v10l7.500-5ZM12.500 7v10l7.500-5Z"/></symbol>
@@ -82,7 +88,7 @@
     <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
     <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
     <div class="links">
-      <a class="get" href="downloads/Shortcut-Launcher-0.11.0.zip" download>
+      <a class="get" href="downloads/Shortcut-Launcher-0.12.0.zip" download>
         <span data-t="get">Download for Mac</span>
         <span class="dot"><svg><use href="#i-down"/></svg></span>
       </a>
@@ -113,7 +119,7 @@
 <section class="actions sun" id="actions">
   <div class="actions-copy">
     <h2 data-t="actionsTitle">You decide what the keys do.</h2>
-    <p data-t="actionsText">Choose an action, press the combination you want, and the shortcut is ready. This window works: the hotkey you give to a shortcut runs it in this page too.</p>
+    <p data-t="actionsText">Choose an action, press the combination you want, and the shortcut is ready. This window works: the hotkey you give to a shortcut runs it in this page too, and you can drag the rows to change their order.</p>
     <div id="window"></div>
     <p class="small" data-t="keysLimit">Your browser keeps some combinations for itself, such as ⌘W. With ⌃ and ⌥ together there is no problem.</p>
   </div>
@@ -124,7 +130,7 @@
       <li><button type="button" data-kind="file" aria-pressed="false"><span class="chip" data-color="sun"><svg><use href="#i-folder"/></svg></span><span class="words"><b data-t="a3">Open file/folder</b><small data-t="a3d">Opens a file or a folder on your Mac.</small></span><kbd>⌘ ⌥ ⌃ P</kbd></button></li>
       <li><button type="button" data-kind="group" aria-pressed="false"><span class="chip" data-color="pink"><svg><use href="#i-grid"/></svg></span><span class="words"><b data-t="a8">Open several things</b><small data-t="a8d">Opens apps, websites, files, and folders together.</small></span><kbd>⌘ ⌥ W</kbd></button></li>
       <li><button type="button" data-kind="browser" aria-pressed="false"><span class="chip" data-color="sky"><svg><use href="#i-globe"/></svg></span><span class="words"><b data-t="a4">Open browser</b><small data-t="a4d">Opens your default browser.</small></span><kbd>⌘ ⌃ B</kbd></button></li>
-      <li><button type="button" data-kind="search" aria-pressed="false"><span class="chip" data-color="pink"><svg><use href="#i-search"/></svg></span><span class="words"><b data-t="a7">Magic search</b><small data-t="a7d">Finds apps, shortcuts, and files, calculates, starts timers, saves notes and reminders, and searches the web.</small></span><kbd>⌘ ⌥ F</kbd></button></li>
+      <li><button type="button" data-kind="search" aria-pressed="false"><span class="chip" data-color="pink"><svg><use href="#i-search"/></svg></span><span class="words"><b data-t="a7">Magic search</b><small data-t="a7d">Finds apps, shortcuts, and files, opens websites, calculates, starts timers, saves notes, controls the Mac, and searches the web.</small></span><kbd>⌘ ⌥ F</kbd></button></li>
       <li><button type="button" data-kind="convert" aria-pressed="false"><span class="chip" data-color="coral"><svg><use href="#i-convert"/></svg></span><span class="words"><b data-t="a5">Convert files</b><small data-t="a5d">Changes the format of files, makes images smaller, or joins them in a PDF.</small></span><kbd>⌘ F5</kbd></button></li>
       <li><button type="button" data-kind="music" aria-pressed="false"><span class="chip" data-color="leaf"><svg><use href="#i-music"/></svg></span><span class="words"><b data-t="a9">Music</b><small data-t="a9d">Shows what is playing in any app, to pause it or change track.</small></span><kbd>⌘ ⌥ U</kbd></button></li>
       <li><button type="button" data-kind="terminal" aria-pressed="false"><span class="chip" data-color="leaf"><svg><use href="#i-terminal"/></svg></span><span class="words"><b data-t="a6">Terminal command</b><small data-t="a6d">Opens a small capsule to run commands.</small></span><kbd>⌘ ⌥ ⌃ T</kbd></button></li>
@@ -175,6 +181,7 @@
     <div class="terminal-copy">
       <p data-t="terminalText">Write a command and read its output in the same capsule. It stays in the folder you moved to, and your earlier commands stay visible until you close it.</p>
       <dl class="keylist">
+        <dt><kbd>↑ ↓</kbd></dt><dd data-t="tHistory">Bring back the commands you have already run, also in an earlier capsule.</dd>
         <dt><kbd>⌘ .</kbd></dt><dd data-t="tStop">Stops the running command.</dd>
         <dt><kbd>Esc</kbd></dt><dd data-t="tClose">Closes the capsule. A running command goes on, and its result appears when it ends.</dd>
         <dt><kbd>clear</kbd></dt><dd data-t="tClear">Empties the capsule.</dd>
@@ -187,7 +194,8 @@
 <section class="search pink" id="search">
   <div class="search-copy">
     <h2 data-t="searchTitle">One capsule finds, calculates, and converts.</h2>
-    <p data-t="searchText">Magic search finds your apps, shortcuts, and files, searches the web, calculates, converts units without a connection, starts timers, keeps the Mac awake, and controls the music, in any app. Return on a file shows it in the capsule, without opening it.</p>
+    <p data-t="searchText">Magic search finds your apps, shortcuts, and files, opens websites, searches the web, calculates, converts units without a connection, starts timers, and controls the music, in any app. What you open most comes first.</p>
+    <p data-t="searchMac">It also takes care of your Mac: it quits apps, locks the screen, puts it to sleep or keeps it awake, changes the theme, empties the Trash, and says how the battery and the disk are.</p>
   </div>
   <div class="app-stage" id="finder-stage"></div>
   <div class="search-tries">
@@ -232,20 +240,20 @@
   <h2 data-t="privacyTitle">Everything stays on your Mac.</h2>
   <ul>
     <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
-    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. Timers and reminders stay on your Mac until they ring. Notes are Markdown files, on your Mac or in the folder you choose. What is playing is read only while the capsule shows it.</li>
+    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. How much you open each app from the search is counted only on your Mac. Timers and reminders stay on your Mac until they ring. Notes are Markdown files, on your Mac or in the folder you choose. What is playing is read only while the capsule shows it.</li>
     <li data-t="p3">A web search goes to the engine or website you chose, through your browser, only when you open that result.</li>
-    <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, or finds the files in your folders.</li>
+    <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, empties the Trash, or finds the files in your folders.</li>
     <li data-t="p5">To look for updates, the app asks GitHub for the latest version. It sends nothing about you or your shortcuts, and you can turn this off.</li>
   </ul>
 </section>
 
 <section class="download sky" id="download">
   <h2 data-t="downloadTitle">Put it on your Mac.</h2>
-  <a class="get giant" href="downloads/Shortcut-Launcher-0.11.0.zip" download>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.12.0.zip" download>
     <span data-t="get">Download for Mac</span>
     <span class="dot"><svg><use href="#i-down"/></svg></span>
   </a>
-  <p class="small" data-t="downloadMeta">Version 0.11.0, 1 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <p class="small" data-t="downloadMeta">Version 0.12.0, 1 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
   <div class="first">
     <div>
       <h3 data-t="firstTitle">The first time you open it</h3>
@@ -271,9 +279,9 @@
 <div class="mac size-preview" id="size-preview" aria-hidden="true"></div>
 <p class="pill toast" id="toast" role="status" hidden></p>
 
-<script src="texts.js?v=0.11.0"></script>
-<script src="app.js?v=0.11.0"></script>
-<script src="magic.js?v=0.11.0"></script>
-<script src="window.js?v=0.11.0"></script>
+<script src="texts.js?v=0.12.0"></script>
+<script src="app.js?v=0.12.0"></script>
+<script src="magic.js?v=0.12.0"></script>
+<script src="window.js?v=0.12.0"></script>
 </body>
 </html>

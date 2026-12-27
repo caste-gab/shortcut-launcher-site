@@ -455,6 +455,11 @@ main > :is(.terminal, .search) > * { max-width: none; margin-inline: 0; }
 :root[data-look="windows"] .window-list .window-row:hover { background: #242424; }
 .window-list .round { width: calc(24 * var(--u)); opacity: 0.75; }
 .window-list .round:hover { opacity: 1; }
+.window-list { user-select: none; -webkit-user-select: none; }
+.dragging .window-row:not(.held) { transition: transform 0.16s ease-out; }
+.window-list .window-row.held, .window-list .window-row.held:hover { position: relative; z-index: 1; transition: none; background: #2c2c2e; box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgb(0 0 0 / 0.45); }
+.held .run { cursor: grabbing; }
+.undo-bar { margin-top: calc(8 * var(--u)); padding-right: calc(8 * var(--u)); }
 .run { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(10 * var(--u)); align-self: stretch; }
 .run:active { opacity: 0.7; }
 .hit { animation: hit 0.9s var(--ease); }
