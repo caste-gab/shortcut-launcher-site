@@ -455,6 +455,14 @@ function readTimer(text) {
   return { seconds: seconds <= 360000 ? seconds : 0, name: name.trim().replace(/\s+/g, " ") };
 }
 
+/** "awake 2 hours" becomes 7200 seconds. Undefined with other words, which are an ordinary search. */
+function readAwake(text) {
+  const [, rest] = plain(text).match(/^(?:awake|sveglio|despierto)(?:\s+(.*))?$/) ?? [undefined, null];
+  if (rest === null) return undefined;
+  const { seconds, name } = readTimer(`timer ${rest ?? ""}`.trim());
+  return /^(?:for|per|di|por|para|de)?$/.test(name) ? { seconds, name: "", isAwake: true } : undefined;
+}
+
 /** What follows an open quotation mark. Undefined when the marks are closed: that is a search for the exact words. */
 function readNote(text) {
   return /^["“”„«»]/.test(text) && text.match(/["“”„«»]/g).length % 2 ? text.slice(1).trim() : undefined;

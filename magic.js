@@ -222,7 +222,7 @@ function magicCapsule(stage, { id, label, start = "", opensNote = false }) {
   let rows = [], selected = 0, opened = null, saving;
   const query = () => input.value.trim();
   const focus = () => { if (!isTouch) input.focus({ preventScroll: true }); };
-  const write = (text) => { input.value = text; selected = 0; show(); focus(); };
+  const write = (text) => { input.value = text; selected = 0; rows = []; show(); focus(); };
 
   function size(width, height) {
     capsule.style.setProperty("--w", width);
@@ -274,9 +274,9 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
       return node;
     }));
     select(selected);
-    // Nine rows are in sight, as in the app. The others are reached by scrolling.
+    // Ten rows are in sight, as in the app. The others are reached by scrolling.
     const height = rows.reduce((sum, row) => sum + (row.isTall ? 80 : 40), says ? 40 : 0);
-    size(340, 44 + Math.min(height, 360) + (rows.length ? 6 : 0));
+    size(340, 44 + Math.min(height, 400) + (rows.length ? 6 : 0));
   }
   /* What it finds */
 
@@ -309,7 +309,7 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
       const site = SITES[plain(word)], wanted = rest.join(" ");
       return [{ key: "site", name: wanted, mark: badge("search", "pink"), end: kindOf(fill(demo.engine, site)), open: () => say(fill(demo.searches, site, wanted)) }, web];
     }
-    const timer = readTimer(text);
+    const timer = readTimer(text) ?? readAwake(text);
     if (timer) return [...timerRows(timer), web];
     const wanted = plain(text);
     const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((part) => part.startsWith(wanted));
@@ -327,19 +327,20 @@ const sign = isMusic(text) ? badge("music", "leaf") : readNote(text) !== undefin
 
   const equals = () => { const node = element("span", { className: "chip", textContent: "=" }); node.dataset.color = "sun"; return node; };
 
-  function timerRows({ seconds, name }) {
+  function timerRows({ seconds, name, isAwake }) {
     const begin = (length) => ({
-      key: `start-${length}`, name: [lasting(length), name].filter(Boolean).join(" · "), mark: badge("timer", "coral"), end: kindOf(demo.startTimer),
-      open: () => { startTimer(length, name); write("timer"); },
+      key: `start-${length}`, name: [lasting(length), name].filter(Boolean).join(" · "), mark: isAwake ? badge("cup", "sun") : badge("timer", "coral"), end: kindOf(isAwake ? demo.ui.keepAwake : demo.startTimer),
+      open: () => { startTimer(length, name, isAwake); write(isAwake ? demo.ui.awakeWord : "timer"); },
     });
-    const running = timers.map((timer) => {
-      const ring = element("span", { className: "ring", innerHTML: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg>' }, icon("hourglass"));
+    const running = timers.filter((timer) => timer.isAwake || !isAwake).map((timer) => {
+      const ring = element("span", { className: "ring", innerHTML: '<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"/></svg>' }, icon(timer.isAwake ? "cup" : "hourglass"));
       ring.dataset.timer = timer.id;
+      ring.dataset.color = timer.isAwake ? "sun" : "coral";
       const left = element("strong", { textContent: clock(secondsLeft(timer)) });
       left.dataset.left = timer.id;
-      return { key: `timer-${timer.id}`, name: timer.name || demo.timer, mark: ring, end: [element("em", { className: "quiet", textContent: "⌘⌫" }), left], remove: () => { timers = timers.filter((other) => other !== timer); }, open: () => {} };
+      return { key: `timer-${timer.id}`, name: timer.isAwake ? demo.ui.awake : timer.name || demo.timer, mark: ring, end: [element("em", { className: "quiet", textContent: "⌘⌫" }), left], remove: () => { timers = timers.filter((other) => other !== timer); }, open: () => {} };
     });
-    return seconds ? [begin(seconds), ...running] : [...running, ...[300, 600, 1500].map(begin)];
+    return seconds ? [begin(seconds), ...running] : [...running, ...(isAwake ? [1800, 3600, 7200] : [300, 600, 1500]).map(begin)];
   }
 
   function noteRows(text) {
@@ -533,8 +534,9 @@ function changeSong(step) {
 let lastId = 0;
 const newId = () => ++lastId;
 
-function startTimer(seconds, name) {
-  timers = [...timers, { id: newId(), name, seconds, end: Date.now() + seconds * 1000 }].sort((a, b) => a.end - b.end);
+/** One that keeps the Mac awake takes the place of the one before. */
+function startTimer(seconds, name, isAwake = false) {
+  timers = [...timers.filter((timer) => !isAwake || !timer.isAwake), { id: newId(), name, seconds, isAwake, end: Date.now() + seconds * 1000 }].sort((a, b) => a.end - b.end);
 }
 
 function showRinging() {
@@ -572,7 +574,8 @@ setInterval(() => {
   }
   if (!ended.length && !due.length) return;
   timers = timers.filter((timer) => !ended.includes(timer));
-  ringing = [...ringing, ...ended, ...due.map((note) => ({ note, name: readHour(linesOf(note.text)[0] ?? "")?.title || linesOf(note.text)[0], when: dayAndHour(note.date) }))];
+  // What keeps the Mac awake ends without ringing.
+  ringing = [...ringing, ...ended.filter((timer) => !timer.isAwake), ...due.map((note) => ({ note, name: readHour(linesOf(note.text)[0] ?? "")?.title || linesOf(note.text)[0], when: dayAndHour(note.date) }))];
   for (const note of due) note.date = undefined;
   showRinging();
   refresh();
