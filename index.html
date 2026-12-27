@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- The version keeps the page together with its files: browsers and GitHub remember the old ones for a while. -->
-<link rel="stylesheet" href="style.css?v=0.9.1">
+<link rel="stylesheet" href="style.css?v=0.10.0">
 </head>
 <body>
 
@@ -30,6 +30,7 @@
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></symbol>
     <symbol id="i-convert" viewBox="0 0 24 24"><path d="M5 11a7.200 7.200 0 0 1 13-3.200M19 13a7.200 7.200 0 0 1-13 3.200M18.600 4v4h-4M5.400 20v-4h4"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.500V5.500L18.500 4v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16" cy="15.500" r="2.500"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="3"/><path d="m7.500 9.500 2.500 2.500-2.500 2.500M12.500 14.500H16"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol>
@@ -63,7 +64,7 @@
     <h1><span data-t="title1">Press the keys.</span> <span data-t="title2">It opens.</span></h1>
     <p class="lead" data-t="lead">Shortcut Launcher is a native Mac app. Give a hotkey to the apps, websites, files, and small tools you use, and open them from any app.</p>
     <div class="links">
-      <a class="get" href="downloads/Shortcut-Launcher-0.9.1.zip" download>
+      <a class="get" href="downloads/Shortcut-Launcher-0.10.0.zip" download>
         <span data-t="get">Download for Mac</span>
         <span class="dot"><svg><use href="#i-down"/></svg></span>
       </a>
@@ -95,7 +96,7 @@
   <div class="actions-copy">
     <h2 data-t="actionsTitle">You decide what the keys do.</h2>
     <p data-t="actionsText">Choose an action, press the combination you want, and the shortcut is ready. You can hold several modifiers together, such as ⌘⌥⌃P.</p>
-    <img class="shot" id="editor" src="images/editor-en.webp" width="920" height="1332" alt="The New shortcut window: the name Work, the eight actions, and an app, a website, and a folder to open together" loading="lazy">
+    <img class="shot" id="editor" src="images/editor-en.webp" width="920" height="1436" alt="The New shortcut window: the name Work, the nine actions, and an app, a website, and a folder to open together" loading="lazy">
   </div>
   <div class="actions-list">
     <ul class="big-rows">
@@ -106,6 +107,7 @@
       <li><span class="chip"><svg><use href="#i-globe"/></svg></span><div><h3 data-t="a4">Open browser</h3><p data-t="a4d">Opens your default browser.</p></div><kbd>⌘ ⌃ B</kbd></li>
       <li><span class="chip"><svg><use href="#i-convert"/></svg></span><div><h3><a href="#convert" data-t="a5">Convert files</a></h3><p data-t="a5d">Changes the format of files, makes images smaller, or joins them in a PDF.</p></div><kbd>⌘ F5</kbd></li>
       <li><span class="chip"><svg><use href="#i-terminal"/></svg></span><div><h3><a href="#terminal" data-t="a6">Terminal command</a></h3><p data-t="a6d">Opens a small capsule to run commands.</p></div><kbd>⌘ ⌥ ⌃ T</kbd></li>
+      <li><span class="chip"><svg><use href="#i-music"/></svg></span><div><h3><a href="#search" data-t="a9">Music</a></h3><p data-t="a9d">Shows what is playing in any app, to pause it or change track.</p></div><kbd>⌘ ⌥ U</kbd></li>
       <li><span class="chip"><svg><use href="#i-search"/></svg></span><div><h3><a href="#search" data-t="a7">Magic search</a></h3><p data-t="a7d">Finds apps, shortcuts, and files, calculates, starts timers, saves notes and reminders, and searches the web.</p></div><kbd>⌘ ⌥ F</kbd></li>
     </ul>
     <p data-t="actionsWays">Run a shortcut with its hotkey, with a click in the app’s window, from the quick search, from Magic search, or from the menu bar icon.</p>
@@ -166,7 +168,7 @@
 <section class="search pink" id="search">
   <div class="search-copy">
     <h2 data-t="searchTitle">One capsule finds, calculates, and converts.</h2>
-    <p data-t="searchText">Magic search finds your apps, shortcuts, and files, searches the web, calculates, converts units without a connection, and starts timers. Type ? to see everything it can do, with an example for each thing. Press Return on a file to look at it in the capsule without opening it, or ⌘L to open it in its app.</p>
+    <p data-t="searchText">Magic search finds your apps, shortcuts, and files, searches the web, calculates, converts units without a connection, starts timers, and controls the music, in any app. Type ? to see everything it can do, with an example for each thing. Press Return on a file to look at it in the capsule without opening it, or ⌘L to open it in its app.</p>
   </div>
   <div class="capsule finder">
     <div class="field">
@@ -212,7 +214,7 @@
   <h2 data-t="privacyTitle">Everything stays on your Mac.</h2>
   <ul>
     <li data-t="p1">There are no accounts and no analytics. Your shortcuts are one file on your Mac, and you can export it.</li>
-    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. Timers and reminders stay on your Mac until they ring. Notes are Markdown files, on your Mac or in the folder you choose.</li>
+    <li data-t="p2">Searches, calculations, the lists of apps and files, and Terminal commands are not saved. Timers and reminders stay on your Mac until they ring. Notes are Markdown files, on your Mac or in the folder you choose. What is playing is read only while the capsule shows it.</li>
     <li data-t="p3">A web search goes to the engine or website you chose, through your browser, only when you open that result.</li>
     <li data-t="p4">macOS asks for your permission before the app reads the selection in the Finder, or finds the files in your folders.</li>
     <li data-t="p5">To look for updates, the app asks GitHub for the latest version. It sends nothing about you or your shortcuts, and you can turn this off.</li>
@@ -221,11 +223,11 @@
 
 <section class="download sky" id="download">
   <h2 data-t="downloadTitle">Put it on your Mac.</h2>
-  <a class="get giant" href="downloads/Shortcut-Launcher-0.9.1.zip" download>
+  <a class="get giant" href="downloads/Shortcut-Launcher-0.10.0.zip" download>
     <span data-t="get">Download for Mac</span>
     <span class="dot"><svg><use href="#i-down"/></svg></span>
   </a>
-  <p class="small" data-t="downloadMeta">Version 0.9.1, 1 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
+  <p class="small" data-t="downloadMeta">Version 0.10.0, 1 MB zip file. You need macOS 14 or later and a Mac with Apple silicon.</p>
   <div class="first">
     <div>
       <h3 data-t="firstTitle">The first time you open it</h3>
@@ -249,7 +251,7 @@
 
 <p class="pill toast" id="toast" role="status" hidden></p>
 
-<script src="texts.js?v=0.9.1"></script>
-<script src="app.js?v=0.9.1"></script>
+<script src="texts.js?v=0.10.0"></script>
+<script src="app.js?v=0.10.0"></script>
 </body>
 </html>

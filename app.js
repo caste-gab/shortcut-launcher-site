@@ -528,6 +528,9 @@ setInterval(() => {
   if (readTimer($("finder-input").value.trim())) showFinder();
 }, 250);
 
+/** Whether the song of the demo is playing. */
+let isPlaying = true;
+
 const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   if (!query) return [];
   // The guide of the app: each row writes its example in the field.
@@ -554,6 +557,10 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   const timer = readTimer(query);
   if (timer) return [...timerRows(timer), web];
   const wanted = plain(query);
+  // As in the app, Return pauses what is playing, or plays it again.
+  const music = !["music", "musica"].includes(wanted) ? [] : [{
+    name: demo.song, isMusic: true, mark: chip("music"), end: element("em", { textContent: isPlaying ? demo.pause : demo.play }),
+  }];
   const matches = (name) => plain(name).startsWith(wanted) || plain(name).split(" ").some((word) => word.startsWith(wanted));
   const sum = calculate(query);
   const result = sum === undefined ? convertUnits(query) : written(sum);
@@ -567,7 +574,7 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
   const apps = demo.apps
     .filter(matches)
     .map((name) => ({ name, isApp: true, mark: element("span", { className: "chip tile", textContent: name[0] }), end: element("em", { textContent: demo.app }) }));
-  return [...results, ...[...shortcuts, ...apps].slice(0, 5), web];
+  return [...music, ...results, ...[...shortcuts, ...apps].slice(0, 5), web];
 }, (item, showsInFinder) => {
   if (item.starts) {
     timers = [...timers, { name: item.starts.name, end: Date.now() + item.starts.seconds * 1000 }].sort((a, b) => a.end - b.end);
@@ -582,6 +589,9 @@ const showFinder = searchList($("finder-input"), $("finder-list"), (query) => {
     $("finder-input").value = item.writes;
     showFinder();
     $("finder-input").focus({ preventScroll: true });
+  } else if (item.isMusic) {
+    isPlaying = !isPlaying;
+    showFinder();
   } else if (item.saved) say(fill(showsInFinder ? demo.copies : demo.opens, item.saved));
   else if (item.timer) return;
   else if (item.says) say(item.says);
